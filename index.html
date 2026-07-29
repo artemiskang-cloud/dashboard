@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLOBAL PHARMA MONITOR — 시가총액 / 전일종가 / 현재가</title>
+<style>
+:root{
+  --bg:#000; --panel:#070707; --line:#1c1c1c; --line2:#2b2b2b;
+  --amber:#ff9000; --amber-soft:#ffb452; --cyan:#37a9ff; --cyan-dim:#1d5e91;
+  --wh:#e9e9e9; --gr:#8a8a8a; --up:#00d26a; --dn:#ff4d4d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0a0a0a;color:var(--wh);
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding","Noto Sans Mono",monospace;
+  font-size:12px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.term{max-width:1280px;margin:0 auto;background:var(--bg);border:1px solid var(--line2);min-height:100vh}
+
+/* header */
+.top{padding:10px 14px;border-bottom:1px solid var(--line2);display:flex;
+  align-items:baseline;gap:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:14px;color:var(--amber);letter-spacing:.12em;font-weight:700}
+.top .asof{color:var(--gr);font-size:10.5px;letter-spacing:.04em}
+.top .clk{margin-left:auto;color:var(--gr);font-size:10.5px;font-variant-numeric:tabular-nums}
+
+/* controls */
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;
+  border-bottom:1px solid var(--line2);background:#050505}
+.ctl input[type=text]{background:#111;border:1px solid var(--line2);color:var(--amber);
+  font:inherit;font-size:11.5px;padding:4px 8px;outline:none;width:170px}
+.ctl input[type=number]{background:#111;border:1px solid var(--line2);color:var(--wh);
+  font:inherit;font-size:11.5px;padding:4px 6px;width:78px;outline:none}
+.ctl label{color:var(--gr);font-size:10px;letter-spacing:.08em}
+.seg{display:flex;gap:1px;background:var(--line2)}
+.seg button{background:#0d0d0d;border:0;color:var(--gr);font:inherit;font-size:10px;
+  letter-spacing:.08em;padding:5px 11px;cursor:pointer}
+.seg button.on{background:var(--amber);color:#000;font-weight:700}
+.cnt{margin-left:auto;color:var(--gr);font-size:10.5px}
+
+/* table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:900px}
+th{position:sticky;top:0;background:#101010;color:var(--cyan);font-weight:600;font-size:10px;
+  letter-spacing:.06em;text-align:right;padding:7px 10px;border-bottom:1px solid var(--line2);
+  cursor:pointer;user-select:none;white-space:nowrap;z-index:2}
+th:hover{color:var(--amber-soft)}
+th.l{text-align:left}
+th .ar{color:var(--amber);font-size:9px}
+td{padding:5px 10px;text-align:right;border-bottom:1px solid #131313;font-size:12px;white-space:nowrap}
+td.l{text-align:left}
+tr:hover td{background:#151005}
+.rk{color:#5a5a5a;font-size:10.5px}
+.tk{color:var(--amber);font-weight:700;letter-spacing:.04em}
+.nm{color:var(--wh)}
+.nm em{color:var(--gr);font-style:normal;font-size:10.5px;margin-left:6px}
+.cur{color:#5a5a5a;font-size:9.5px;letter-spacing:.06em}
+.prev{color:var(--gr)}
+.px{color:var(--wh);font-weight:700}
+.up{color:var(--up)} .dn{color:var(--dn)} .fl{color:var(--gr)}
+.mc{color:var(--wh)}
+.mcu{color:var(--cyan)}
+.warn{color:var(--amber);cursor:help;font-size:10px}
+.kr td.l .tk{color:#ff5cc8}
+
+/* chart */
+.sec{border-top:1px solid var(--line2)}
+.sh{background:var(--cyan-dim);color:#dff0ff;font-size:10px;font-weight:700;letter-spacing:.1em;
+  padding:4px 14px;display:flex;justify-content:space-between}
+.cwrap{position:relative;padding:12px 14px 4px}
+svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#0d0d0d;border:1px solid var(--amber);
+  padding:6px 9px;font-size:10.5px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;
+  font-variant-numeric:tabular-nums}
+.tip b{color:var(--amber)}
+
+.foot{padding:8px 14px;color:#555;font-size:9.5px;line-height:1.7;border-top:1px solid var(--line2)}
+.foot b{color:var(--gr)}
+.foot a{color:#3a6e96;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="term">
+
+  <div class="top">
+    <h1>GLOBAL PHARMA MONITOR</h1>
+    <span class="asof">기준: <b style="color:#ffb452">2026-07-28 종가</b> · US NYSE 16:00 EDT / KRX 15:30 KST · 전일종가 = 07-27 종가</span>
+    <span class="clk" id="clk"></span>
+  </div>
+
+  <div class="ctl">
+    <input type="text" id="q" placeholder="티커 / 기업명 검색" spellcheck="false">
+    <div class="seg" id="grp">
+      <button data-g="ALL" class="on">전체</button>
+      <button data-g="PHARMA">글로벌 빅파마</button>
+      <button data-g="KOREA">한국 바이오</button>
+    </div>
+    <label for="fx">USD/KRW</label>
+    <input type="number" id="fx" value="1520" step="1" min="500">
+    <span class="cnt" id="cnt"></span>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="l" data-k="rank">#</th>
+        <th class="l" data-k="tk">TICKER</th>
+        <th class="l" data-k="name">COMPANY</th>
+        <th data-k="prev">전일종가</th>
+        <th data-k="px">현재가</th>
+        <th data-k="chg">등락</th>
+        <th data-k="pct">등락률</th>
+        <th data-k="mcl">시가총액(현지)</th>
+        <th data-k="mcu">시가총액(USD bn)</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><span>시가총액 순위 — USD BN</span><span id="chd">환산 1,520 KRW/USD</span></div>
+    <div class="cwrap">
+      <svg id="chart" viewBox="0 0 760 420" role="img" aria-label="기업별 시가총액 막대그래프 (단위 십억 달러)"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>출처</b> — 미국·유럽·일본: stockanalysis.com (7/28 종가), macrotrends 교차확인 ·
+    한국: 각 사 IR 일자별 주가, WiseReport/FnGuide 발행주식수, 7/28 마감시황 기사 교차검증<br>
+    <b>주의</b> — ⚠ 표시 종목은 공식 종가가 아닌 장중 최종 체결가입니다.
+    비미국 기업은 미국 ADR 기준 가격이며 시가총액은 전사 기준입니다.
+    USD 환산 시가총액은 위 환율 입력값으로 계산되며, 기본값 1,520원은 2026년 6월 초 기준 참고치입니다 — 실제 7/28 환율로 직접 수정해 주세요.<br>
+    <b>Disclaimer</b> — 투자 판단의 근거로 사용하지 마십시오. NOT INVESTMENT ADVICE.
+  </div>
+</div>
+
+<script>
+/* ─────────── DATA (2026-07-28 close, prev = 07-27 close) ─────────── */
+const D = [
+ // 글로벌 빅파마 — USD, 시총 단위 = USD bn
+ {tk:"LLY",   name:"Eli Lilly",            ko:"일라이 릴리",      g:"PHARMA", cur:"USD", prev:1197.53, px:1220.66, mc:1088.4},
+ {tk:"JNJ",   name:"Johnson & Johnson",    ko:"존슨앤드존슨",     g:"PHARMA", cur:"USD", prev:265.95,  px:266.73,  mc:642.79},
+ {tk:"ABBV",  name:"AbbVie",               ko:"애브비",           g:"PHARMA", cur:"USD", prev:256.91,  px:265.51,  mc:469.10},
+ {tk:"RHHBY", name:"Roche Holding",        ko:"로슈",             g:"PHARMA", cur:"USD", prev:54.77,   px:56.51,   mc:359.43},
+ {tk:"MRK",   name:"Merck & Co",           ko:"머크",             g:"PHARMA", cur:"USD", prev:130.76,  px:131.82,  mc:325.57},
+ {tk:"NVS",   name:"Novartis",             ko:"노바티스",         g:"PHARMA", cur:"USD", prev:156.11,  px:159.85,  mc:303.28},
+ {tk:"AZN",   name:"AstraZeneca",          ko:"아스트라제네카",   g:"PHARMA", cur:"USD", prev:169.64,  px:172.48,  mc:266.00,
+   w:"전일종가는 종가에서 변동폭을 역산한 값 · 시총 ±2% 오차"},
+ {tk:"NVO",   name:"Novo Nordisk",         ko:"노보 노디스크",    g:"PHARMA", cur:"USD", prev:49.67,   px:51.12,   mc:226.16,
+   w:"공식 종가 아님 — 7/28 13:24 EDT 장중가"},
+ {tk:"AMGN",  name:"Amgen",                ko:"암젠",             g:"PHARMA", cur:"USD", prev:376.26,  px:393.58,  mc:212.42,
+   w:"공식 종가 아님 — 7/28 10:12 EDT 장중가"},
+ {tk:"PFE",   name:"Pfizer",               ko:"화이자",           g:"PHARMA", cur:"USD", prev:24.67,   px:25.25,   mc:143.91},
+ {tk:"BMY",   name:"Bristol Myers Squibb", ko:"BMS",              g:"PHARMA", cur:"USD", prev:62.56,   px:63.60,   mc:129.88},
+ {tk:"SNY",   name:"Sanofi",               ko:"사노피",           g:"PHARMA", cur:"USD", prev:44.00,   px:45.54,   mc:108.73},
+ {tk:"GSK",   name:"GSK plc",              ko:"GSK",              g:"PHARMA", cur:"USD", prev:51.98,   px:53.71,   mc:107.50},
+ {tk:"TAK",   name:"Takeda",               ko:"다케다",           g:"PHARMA", cur:"USD", prev:17.44,   px:17.52,   mc:56.03},
+ {tk:"BAYRY", name:"Bayer AG",             ko:"바이엘",           g:"PHARMA", cur:"USD", prev:13.39,   px:13.45,   mc:52.65,
+   w:"OTC ADR 최종 체결가(15:18) — 거래량 희박"},
+ // 한국 바이오 — KRW, 시총 단위 = 조원
+ {tk:"207940", name:"Samsung Biologics",   ko:"삼성바이오로직스", g:"KOREA", cur:"KRW", prev:1545000, px:1549000, mc:71.70},
+ {tk:"068270", name:"Celltrion",           ko:"셀트리온",         g:"KOREA", cur:"KRW", prev:178700,  px:177400,  mc:41.26},
+ {tk:"196170", name:"Alteogen",            ko:"알테오젠",         g:"KOREA", cur:"KRW", prev:312000,  px:296500,  mc:15.89},
+ {tk:"000100", name:"Yuhan",               ko:"유한양행",         g:"KOREA", cur:"KRW", prev:72000,   px:70700,   mc:5.63},
+ {tk:"141080", name:"LigaChem Biosciences",ko:"리가켐바이오",     g:"KOREA", cur:"KRW", prev:97600,   px:90600,   mc:3.35},
+];
+
+/* ─────────── state ─────────── */
+let sortKey='mcu', sortDir=-1, grp='ALL', q='';
+const fxEl=document.getElementById('fx');
+const fx = () => Math.max(1, +fxEl.value || 1520);
+
+const nf = (v,d=2) => v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money = r => r.cur==='KRW' ? nf(r.px,0)+'' : nf(r.px,2);
+
+function rows(){
+  return D.map(r=>{
+    const chg = r.px - r.prev, pct = chg/r.prev*100;
+    const mcu = r.cur==='USD' ? r.mc : r.mc*1e12/fx()/1e9;   // 조원 → USD bn
+    return {...r, chg, pct, mcu};
+  });
+}
+
+/* ─────────── table ─────────── */
+function render(){
+  let rs = rows().filter(r=> (grp==='ALL'||r.g===grp) &&
+    (!q || (r.tk+r.name+r.ko).toLowerCase().includes(q)));
+
+  const ranked = rows().sort((a,b)=>b.mcu-a.mcu);
+  const rankOf = tk => ranked.findIndex(r=>r.tk===tk)+1;
+
+  rs.sort((a,b)=>{
+    const k=sortKey;
+    let va,vb;
+    if(k==='rank'){va=rankOf(a.tk);vb=rankOf(b.tk);}
+    else if(k==='tk'||k==='name'){va=(k==='tk'?a.tk:a.ko);vb=(k==='tk'?b.tk:b.ko);
+      return va.localeCompare(vb,'ko')*sortDir;}
+    else if(k==='mcl'){ // 현지 시총은 통화가 달라 USD 기준으로 정렬
+      va=a.mcu;vb=b.mcu;}
+    else {va=a[k];vb=b[k];}
+    return (va-vb)*sortDir;
+  });
+
+  document.getElementById('tb').innerHTML = rs.map(r=>{
+    const c = r.pct>0?'up':(r.pct<0?'dn':'fl'), s = r.pct>0?'+':'';
+    const mcl = r.cur==='KRW' ? nf(r.mc,2)+' 조원' : '$'+nf(r.mc,1)+' bn';
+    return `<tr class="${r.g==='KOREA'?'kr':''}">
+      <td class="l rk">${rankOf(r.tk)}</td>
+      <td class="l"><span class="tk">${r.tk}</span></td>
+      <td class="l nm">${r.ko}<em>${r.name}</em>${r.w?` <span class="warn" title="${r.w}">⚠</span>`:''}</td>
+      <td class="prev">${r.cur==='KRW'?nf(r.prev,0):nf(r.prev,2)}<span class="cur"> ${r.cur}</span></td>
+      <td class="px">${money(r)}</td>
+      <td class="${c}">${s}${r.cur==='KRW'?nf(r.chg,0):nf(r.chg,2)}</td>
+      <td class="${c}">${s}${nf(r.pct,2)}%</td>
+      <td class="mc">${mcl}</td>
+      <td class="mcu">${nf(r.mcu,1)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('cnt').textContent = `${rs.length} / ${D.length} 종목`;
+  document.getElementById('chd').textContent = `환산 ${fx().toLocaleString()} KRW/USD`;
+  document.querySelectorAll('th').forEach(th=>{
+    const base = th.textContent.replace(/[▲▼]\s*$/,'').trim();
+    th.innerHTML = base + (th.dataset.k===sortKey?` <span class="ar">${sortDir>0?'▲':'▼'}</span>`:'');
+  });
+  chart();
+}
+
+document.querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;
+  if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir = (k==='tk'||k==='name')?1:-1;}
+  render();
+}));
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.toLowerCase();render();});
+fxEl.addEventListener('input',render);
+document.querySelectorAll('#grp button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#grp button').forEach(o=>o.classList.remove('on'));
+  b.classList.add('on'); grp=b.dataset.g; render();
+}));
+
+/* ─────────── bar chart ─────────── */
+const svg=document.getElementById('chart'), tip=document.getElementById('tip');
+function chart(){
+  let rs = rows().filter(r=> (grp==='ALL'||r.g===grp) &&
+    (!q || (r.tk+r.name+r.ko).toLowerCase().includes(q)))
+    .sort((a,b)=>b.mcu-a.mcu);
+  if(!rs.length){svg.innerHTML='';return;}
+
+  const W=760, L=132, R=78, T=8, BH=16, GAP=4;
+  const H = T + rs.length*(BH+GAP) + 8;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const max = rs[0].mcu, sc = v => (v/max)*(W-L-R);
+
+  svg.innerHTML = rs.map((r,i)=>{
+    const y = T + i*(BH+GAP), w = Math.max(1.5, sc(r.mcu));
+    const fill = r.g==='KOREA' ? '#ff5cc8' : '#ff9000';
+    return `<g class="bar" data-i="${i}">
+      <rect x="0" y="${y-2}" width="${W}" height="${BH+4}" fill="transparent"/>
+      <text x="${L-8}" y="${y+BH-4}" text-anchor="end" fill="#e9e9e9" font-size="11"
+        font-family="ui-monospace,monospace">${r.ko}</text>
+      <rect x="${L}" y="${y}" width="${w.toFixed(1)}" height="${BH}" fill="${fill}" rx="3"/>
+      <text x="${L+w+7}" y="${y+BH-4}" fill="#8a8a8a" font-size="10.5"
+        font-family="ui-monospace,monospace">${nf(r.mcu,1)}</text>
+    </g>`;
+  }).join('') +
+  `<text x="${L}" y="${H-1}" fill="#4a4a4a" font-size="9.5" font-family="ui-monospace,monospace">단위: 십억 USD · 주황=글로벌 빅파마, 분홍=한국 바이오</text>`;
+
+  svg.querySelectorAll('.bar').forEach(g=>{
+    const r = rs[+g.dataset.i];
+    g.addEventListener('mousemove', e=>{
+      const b=svg.getBoundingClientRect();
+      const mcl = r.cur==='KRW' ? nf(r.mc,2)+'조원' : '$'+nf(r.mc,1)+'bn';
+      const c = r.pct>=0?'#00d26a':'#ff4d4d', s=r.pct>=0?'+':'';
+      tip.innerHTML = `<b>${r.tk}</b> ${r.ko}<br>시총 ${mcl} · $${nf(r.mcu,1)}bn<br>
+        현재가 ${money(r)} ${r.cur} <span style="color:${c}">${s}${nf(r.pct,2)}%</span>`;
+      tip.style.opacity='1';
+      tip.style.left = Math.min(b.width-210, e.clientX-b.left+14)+'px';
+      tip.style.top  = (e.clientY-b.top+12)+'px';
+    });
+    g.addEventListener('mouseleave', ()=>tip.style.opacity='0');
+  });
+}
+
+setInterval(()=>{document.getElementById('clk').textContent =
+  new Date().toLocaleString('en-GB',{timeZone:'Asia/Seoul',hour12:false}).replace(',','') + ' KST';},1000);
+render();
+</script>
+</body>
+</html>
