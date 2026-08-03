@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDA 신약 승인 대시보드 · 1985–2026</title>
+<meta name="description" content="FDA CDER가 승인한 신규물질 의약품과 신규 치료용 생물학적제제의 연도별 승인 현황 대시보드">
+<style>
+/* ============================================================
+   타이포그래피 — 가독성 우선
+   본문 16px 기준(일반적인 14px보다 크게), 한글 렌더링이 가장 안정적인
+   OS 기본 서체를 우선 배치. 외부 폰트를 불러오지 않으므로 오프라인에서도
+   레이아웃이 무너지지 않고, GitHub Pages에서 추가 요청이 발생하지 않는다.
+   ============================================================ */
+:root{
+  --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+          "Segoe UI", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+  --bg:#0e0e12;  --surface:#16161c;  --surface-2:#1c1c24;
+  --ink:#ffffff; --ink-2:#c9c9d4; --ink-3:#8b8b99;
+  --line:#2a2a34; --edge:rgba(255,255,255,.09);
+  /* 형광톤 8색 — 다크 서피스(#0e0e12)에서 밝기 밴드·채도 하한·색각 인접쌍
+     ·대비 검사를 모두 통과한 조합. 순서 자체가 색각 안전장치이므로 바꾸지 말 것. */
+  --c1:#00a5a6; --c2:#d97000; --c3:#f900b6; --c4:#6ba400;
+  --c5:#9d6eff; --c6:#b68900; --c7:#0094fc; --c8:#ff2d6f;
+  --glow:0 0 0 1px rgba(255,255,255,.05);
+  --accent:#00a5a6; --accent-2:#f900b6;
+  --gap:#3a2a2a; --hatch:rgba(255,255,255,.55);
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#fbfbfd; --surface:#ffffff; --surface-2:#f4f4f8;
+  --ink:#101014; --ink-2:#43434f; --ink-3:#75757f;
+  --line:#e4e4ec; --edge:rgba(16,16,20,.10);
+  --c1:#009393; --c2:#c16300; --c3:#de00a2; --c4:#5f9200;
+  --c5:#904fff; --c6:#a27900; --c7:#0083e0; --c8:#eb005f;
+  --glow:0 1px 2px rgba(16,16,20,.06);
+  --accent:#009393; --accent-2:#de00a2;
+  --gap:#f6e2e2; --hatch:rgba(16,16,20,.45);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.65;
+  letter-spacing:-.003em; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:36px 20px 96px}
+
+/* ---------- 헤더 ---------- */
+header.hero{margin-bottom:26px}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+  letter-spacing:.10em; color:var(--accent); text-transform:uppercase;
+  border:1px solid var(--edge); border-radius:999px; padding:6px 14px; background:var(--surface);
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 10px var(--accent)}
+h1{font-size:clamp(30px,4.4vw,44px); line-height:1.18; margin:16px 0 10px;
+   letter-spacing:-.028em; font-weight:800}
+h1 .hl{background:linear-gradient(180deg,transparent 62%,color-mix(in srgb,var(--accent-2) 38%,transparent) 0);
+       padding:0 .08em}
+.lede{font-size:17px; color:var(--ink-2); margin:0; max-width:74ch}
+.stamp{margin-top:14px; font-size:14px; color:var(--ink-3);
+  font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; gap:8px 18px}
+.stamp b{color:var(--ink-2); font-weight:600}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+      gap:14px; margin:26px 0 8px}
+.kpi{background:var(--surface); border:1px solid var(--edge); border-radius:16px;
+     padding:20px 22px; position:relative; overflow:hidden; box-shadow:var(--glow)}
+.kpi::after{content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--k)}
+.kpi .lab{font-size:13.5px; color:var(--ink-3); font-weight:600; letter-spacing:.01em}
+.kpi .val{font-size:38px; font-weight:800; letter-spacing:-.035em; margin:8px 0 2px;
+          line-height:1.05; color:var(--k)}
+.kpi .sub{font-size:13.5px; color:var(--ink-2); font-variant-numeric:tabular-nums}
+
+/* ---------- 섹션 ---------- */
+section{background:var(--surface); border:1px solid var(--edge); border-radius:18px;
+        padding:26px 26px 20px; margin-top:22px; box-shadow:var(--glow)}
+.sec-head{display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 20px; margin-bottom:6px}
+h2{font-size:22px; font-weight:750; letter-spacing:-.022em; margin:0}
+.sec-sub{font-size:14.5px; color:var(--ink-3); margin:6px 0 18px; max-width:88ch}
+.sec-sub b{color:var(--ink-2)}
+.spacer{flex:1 1 auto}
+
+svg{display:block; width:100%; height:auto; overflow:visible}
+.grid-line{stroke:var(--line); stroke-width:1}
+.axis{stroke:var(--line); stroke-width:1.5}
+.tick{fill:var(--ink-3); font-size:12.5px; font-variant-numeric:tabular-nums;
+      font-family:var(--sans)}
+.tick-b{fill:var(--ink-2); font-size:12.5px; font-weight:700;
+        font-variant-numeric:tabular-nums; font-family:var(--sans)}
+.axlab{fill:var(--ink-3); font-size:13px; font-weight:600; font-family:var(--sans)}
+.vlab{fill:var(--ink); font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;
+      font-family:var(--sans)}
+.bar{cursor:pointer; transition:opacity .12s}
+.bar:hover{opacity:.78}
+.mark{cursor:pointer}
+.mark:hover{stroke:var(--ink); stroke-width:1.5}
+
+/* ---------- 컨트롤 ---------- */
+.ctrl{display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin:0 0 16px}
+.seg{display:flex; border:1px solid var(--edge); border-radius:11px; overflow:hidden;
+     background:var(--surface-2)}
+.seg button{background:transparent; border:0; border-right:1px solid var(--edge);
+  color:var(--ink-2); padding:9px 16px; font:inherit; font-size:14px; font-weight:600;
+  cursor:pointer; transition:background .12s,color .12s}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent); color:#000; font-weight:750}
+html[data-theme="light"] .seg button[aria-pressed="true"]{color:#fff}
+.btn{background:var(--surface-2); border:1px solid var(--edge); border-radius:11px;
+     color:var(--ink-2); padding:9px 16px; font:inherit; font-size:14px; font-weight:600;
+     cursor:pointer}
+.btn:hover{color:var(--ink); background:color-mix(in srgb,var(--ink) 8%,transparent)}
+input[type=search],select{background:var(--surface-2); color:var(--ink);
+  border:1px solid var(--edge); border-radius:11px; padding:9px 14px;
+  font:inherit; font-size:14.5px}
+input[type=search]{min-width:250px}
+input[type=search]::placeholder{color:var(--ink-3)}
+
+/* ---------- 범례 ---------- */
+.legend{display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 2px}
+.lg{display:inline-flex; align-items:center; gap:8px; border:1px solid var(--edge);
+    background:var(--surface-2); border-radius:999px; padding:7px 14px; cursor:pointer;
+    font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-2)}
+.lg:hover{color:var(--ink)}
+.lg[aria-pressed="false"]{opacity:.38}
+.lg .sw{width:12px; height:12px; border-radius:3.5px; flex:0 0 auto}
+.lg .n{color:var(--ink-3); font-variant-numeric:tabular-nums; font-weight:600}
+
+/* ---------- 툴팁 ---------- */
+#tip{position:fixed; pointer-events:none; z-index:80; opacity:0; transition:opacity .09s;
+  background:var(--surface-2); color:var(--ink); border:1px solid var(--edge);
+  border-radius:12px; padding:12px 14px; font-size:14px; max-width:320px;
+  box-shadow:0 12px 40px rgba(0,0,0,.45); line-height:1.5}
+html[data-theme="light"] #tip{box-shadow:0 12px 34px rgba(16,16,20,.16)}
+#tip .h{font-weight:750; font-size:15px; margin-bottom:3px}
+#tip .s{color:var(--ink-3); font-size:12.8px}
+#tip .r{font-variant-numeric:tabular-nums; margin-top:6px}
+#tip .r b{font-size:16px}
+
+/* ---------- 표 ---------- */
+.scroll{max-height:520px; overflow:auto; border:1px solid var(--edge); border-radius:14px}
+table{width:100%; border-collapse:collapse; font-size:14.5px;
+      font-variant-numeric:tabular-nums}
+th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--line);
+      vertical-align:top}
+th{position:sticky; top:0; background:var(--surface); color:var(--ink-3);
+   font-weight:700; font-size:13.5px; cursor:pointer; white-space:nowrap; z-index:2}
+th:hover{color:var(--ink)}
+tbody tr:hover{background:var(--surface-2)}
+.chip{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+      font-size:13px; font-weight:600}
+.chip .sw{width:9px; height:9px; border-radius:3px; flex:0 0 auto}
+.gtag{display:inline-block; min-width:22px; text-align:center; border-radius:6px;
+      font-size:12px; font-weight:800; padding:2px 7px; border:1px solid var(--edge)}
+.gA{color:var(--c1)} .gB{color:var(--c6)} .gC{color:var(--c8)}
+.cnt{color:var(--ink-3); font-size:14px; font-variant-numeric:tabular-nums}
+
+/* ---------- 주석 / 푸터 ---------- */
+.note{font-size:13.5px; color:var(--ink-3); margin:14px 0 0; line-height:1.62}
+.note b{color:var(--ink-2)}
+.callout{border-left:3px solid var(--c6); background:var(--surface-2);
+  border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0 0;
+  font-size:14px; color:var(--ink-2)}
+.callout b{color:var(--ink)}
+footer{margin-top:28px; padding-top:22px; border-top:1px solid var(--line);
+  color:var(--ink-3); font-size:13.8px; line-height:1.7}
+footer h3{font-size:15px; color:var(--ink-2); margin:20px 0 6px; font-weight:700}
+footer a{color:var(--ink-2); text-decoration:underline; text-underline-offset:3px}
+footer a:hover{color:var(--accent)}
+.themebtn{position:fixed; top:18px; right:18px; z-index:60;
+  background:var(--surface); border:1px solid var(--edge); border-radius:12px;
+  color:var(--ink-2); padding:9px 15px; font:inherit; font-size:14px; font-weight:600;
+  cursor:pointer; box-shadow:var(--glow)}
+.themebtn:hover{color:var(--ink)}
+@media (max-width:720px){
+  body{font-size:15.5px}
+  .wrap{padding:26px 15px 70px}
+  section{padding:20px 16px 16px; border-radius:14px}
+  input[type=search]{min-width:0; width:100%}
+  .kpi .val{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.themebtn,.ctrl{display:none}}
+</style>
+</head>
+<body>
+<button class="themebtn" id="themeBtn" aria-label="테마 전환">◐ 라이트</button>
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow"><span class="dot"></span>FDA CDER · 신규물질 의약품 + 생물학적제제</span>
+  <h1>미국 FDA <span class="hl">신약 승인</span> 연도별 현황</h1>
+  <p class="lede">CDER가 승인한 신규물질 의약품과 신규 치료용 생물학적제제를
+     승인일 기준으로 집계했습니다. 함량·제형이 다른 제형은 한 제품으로,
+     복합제와 병용요법은 승인 1건으로 셉니다. 긴급사용승인(EUA)은 포함하지 않습니다.</p>
+  <div class="stamp" id="stamp"></div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<section>
+  <div class="sec-head">
+    <div>
+      <h2>연도별 승인 건수</h2>
+      <p class="sec-sub">단위: 건 · 가로축 = 승인연도 · 세로축 = 승인 건수 ·
+        <b>1985–2009 구간과 2010년 이후는 집계기준이 다릅니다.</b>
+        앞 구간은 신규물질 의약품만 세고 생물학적제제를 포함하지 않아, 하나의 연속 추세로 읽으면 안 됩니다.</p>
+    </div>
+  </div>
+  <svg id="cYear" viewBox="0 0 1120 430" role="img"
+       aria-label="1985년부터 2026년까지 FDA CDER 신약 승인 건수 막대그래프"></svg>
+  <div class="legend" id="lgYear"></div>
+  <div class="callout" id="yearNote"></div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <div>
+      <h2>모달리티 구성 변화</h2>
+      <p class="sec-sub">단위: 건 또는 % · 성분명(INN)의 WHO/USAN 어간으로 분류 ·
+        제품 단위 상세를 확보한 <b id="modSpan"></b> 구간만 표시</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" id="modMode">
+      <button data-m="count" aria-pressed="true">건수</button>
+      <button data-m="share" aria-pressed="false">구성비</button>
+    </div>
+  </div>
+  <svg id="cMod" viewBox="0 0 1120 400" role="img"
+       aria-label="연도별 모달리티 구성 누적 막대그래프"></svg>
+  <div class="legend" id="lgMod"></div>
+  <p class="note">범례를 누르면 해당 계열을 차트와 아래 표에서 함께 제외합니다.
+    색상만으로 구분하지 않도록 모든 수치는 표에서도 확인할 수 있습니다.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <div>
+      <h2>승인 시점의 월별 쏠림</h2>
+      <p class="sec-sub">단위: 건 · 승인일을 확보한 <b id="monN"></b>건 기준 ·
+        가로축 = 승인 월 · 세로축 = 누적 승인 건수</p>
+    </div>
+  </div>
+  <svg id="cMonth" viewBox="0 0 1120 260" role="img"
+       aria-label="월별 FDA 신약 승인 건수 막대그래프"></svg>
+  <div class="callout" id="monNote"></div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <div>
+      <h2>승인 목록</h2>
+      <p class="sec-sub">색 없이 같은 수치를 확인할 수 있는 표 · 열 제목을 누르면 정렬</p>
+    </div>
+  </div>
+  <div class="ctrl">
+    <input type="search" id="q" placeholder="제품명 · 성분명 · 적응증 검색" aria-label="검색">
+    <select id="fy" aria-label="연도 필터"></select>
+    <select id="fg" aria-label="출처등급 필터"></select>
+    <button class="btn" id="reset">초기화</button>
+    <div class="spacer"></div>
+    <span class="cnt" id="tcnt"></span>
+  </div>
+  <div class="scroll">
+    <table id="tbl"><thead><tr>
+      <th data-k="d">승인일</th><th data-k="b">제품명</th><th data-k="i">성분명</th>
+      <th data-k="m">모달리티</th><th data-k="u">적응증</th><th data-k="g">출처</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<footer>
+  <p><b>용어.</b> 이 대시보드의 <b>신규물질 의약품</b>은 FDA가 New Molecular Entity(NME)로
+  표기하는 대상을 가리킵니다. 미국에서 한 번도 승인·판매된 적 없는 활성성분을 담은 의약품으로,
+  기존 성분의 신규 적응증·제형이나 제네릭·바이오시밀러는 여기에 들어가지 않습니다.</p>
+
+  <p><b>집계 규칙.</b> 승인 1건 = 1행입니다. 함량·제형이 다른 제형은 별도 건으로 세지 않고
+  한 제품으로 통합했고, 복합제·병용요법은 성분이 여러 개여도 승인 1건으로 계수했습니다.
+  긴급사용승인(EUA)은 정식 승인이 아니므로 제외했습니다 — 이 목록은 CDER Novel Drug
+  Approvals 계열이라 EUA가 원천적으로 들어오지 않으며, Paxlovid는 2021년 EUA가 아니라
+  2023-05-25 정식승인으로 계상했습니다. 연도는 전건 승인일 기준 역년입니다.</p>
+
+  <h3>읽을 때 주의</h3>
+  <p>① <b>집계기준이 구간마다 다릅니다.</b> 1985–2009는 신규물질 의약품만 세는 FDA의 NDA 요약
+  계열이고, 2010년 이후는 신규물질 의약품과 신규 생물학적제제를 함께 세는 novel 계열입니다. 차트에서 두 구간을
+  다른 채도와 구분선으로 갈라 둔 이유이며, 하나의 선으로 이으면 안 됩니다.
+  ② <b>FDA의 두 공식 계열이 2013년에 서로 어긋납니다</b> — 신규물질 의약품만 센 수가 29건인데
+  생물학적제제를 포함한 novel 수가 27건입니다. 논리적으로 모순이고 분류·스냅샷 기준 차이로
+  보이며, 본 대시보드는 2013년 이후 novel 계열을 채택했습니다.
+  ③ <b>2026년은 진행 중인 연도</b>라 사선 해칭과 별표로 표시했습니다. 전년 대비 비교
+  대상이 아닙니다. ④ <b>제품 단위 상세는 2013년부터</b>이고 그 이전은 연도별 건수만
+  확보했습니다. ⑤ <b>2014년 41건은 승인일이 없어</b> 월별 차트에서 빠집니다.
+  ⑥ 수집이 누락된 연도는 0건이 아니라 <b>빈 슬롯 + “데이터 없음”</b>으로 그리도록
+  구현해 두었습니다(현재 1985–2026 전 구간에 건수가 있어 해당 연도는 없습니다).</p>
+
+  <h3>색상 설계</h3>
+  <p>형광톤 8색은 눈대중이 아니라 검사를 통과시켜 정했습니다. OKLCH에서 각 색상각의
+  채도를 sRGB 한계까지 끌어올리되 밝기는 다크 서피스용 밴드(L 0.48–0.67) 안에 두고,
+  8! 가지 배열을 전수 탐색해 인접쌍 게이트를 가장 크게 통과하는 순서를 골랐습니다.
+  최종 조합은 적록색각이상 시뮬레이션(Machado 2009, severity 1.0)에서 최악 인접쌍
+  ΔE 17.2, 정상시각 ΔE 25.8로 각각 기준치 8과 15를 크게 상회하며, 8색 모두 배경 대비
+  3:1을 넘습니다. 라이트 모드는 같은 색상각을 밝은 배경용으로 다시 계산해 별도 검증했습니다.
+  순서 자체가 색각 안전장치이므로 임의로 재배열하지 마십시오.</p>
+
+  <h3>출처</h3>
+  <p>
+  <a href="https://www.fda.gov/drugs/novel-drug-approvals-fda">FDA Novel Drug Approvals (2021–2026)</a> ·
+  <a href="https://www.fda.gov/media/133911/download">New Drug Therapy Approvals 2019</a> ·
+  <a href="https://www.fda.gov/about-fda/histories-fda-regulated-products/summary-nda-approvals-receipts-1938-present">Summary of NDA Approvals &amp; Receipts, 1938–present (1985–2009 건수)</a> ·
+  <a href="https://www.fda.gov/drugs/development-approval-process-drugs/new-drugs-fda-cders-new-molecular-entities-and-new-therapeutic-biological-products">CDER 신규물질 의약품 · 신규 생물학적제제 정의</a> ·
+  <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals">Compilation of CDER NME and New Biologic Approvals 1985–2025</a>
+  </p>
+  <p style="margin-top:16px">FDA 공개 데이터를 정리한 연구·참고용 자료입니다.
+  규제·임상·투자 판단의 근거로 사용하지 마십시오.</p>
+</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+const D = {"generated":"2026-08-03","years":[{"y":1985,"n":30,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1986,"n":20,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1987,"n":21,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1988,"n":21,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1989,"n":22,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1990,"n":23,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1991,"n":30,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1992,"n":26,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1993,"n":25,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1994,"n":22,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1995,"n":28,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1996,"n":53,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1997,"n":39,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1998,"n":30,"basis":"nme_only","detail":false,"state":"count_only"},{"y":1999,"n":35,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2000,"n":27,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2001,"n":24,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2002,"n":17,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2003,"n":21,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2004,"n":36,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2005,"n":20,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2006,"n":22,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2007,"n":18,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2008,"n":24,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2009,"n":26,"basis":"nme_only","detail":false,"state":"count_only"},{"y":2010,"n":21,"basis":"novel","detail":false,"state":"count_only"},{"y":2011,"n":30,"basis":"novel","detail":false,"state":"count_only"},{"y":2012,"n":39,"basis":"novel","detail":false,"state":"count_only"},{"y":2013,"n":27,"basis":"novel","detail":true,"state":"ok"},{"y":2014,"n":41,"basis":"novel","detail":true,"state":"ok"},{"y":2015,"n":45,"basis":"novel","detail":true,"state":"ok"},{"y":2016,"n":22,"basis":"novel","detail":true,"state":"ok"},{"y":2017,"n":46,"basis":"novel","detail":true,"state":"ok"},{"y":2018,"n":59,"basis":"novel","detail":true,"state":"ok"},{"y":2019,"n":48,"basis":"novel","detail":true,"state":"ok"},{"y":2020,"n":53,"basis":"novel","detail":true,"state":"ok"},{"y":2021,"n":50,"basis":"novel","detail":true,"state":"ok"},{"y":2022,"n":37,"basis":"novel","detail":true,"state":"ok"},{"y":2023,"n":55,"basis":"novel","detail":true,"state":"ok"},{"y":2024,"n":50,"basis":"novel","detail":true,"state":"ok"},{"y":2025,"n":46,"basis":"novel","detail":true,"state":"ok"},{"y":2026,"n":24,"basis":"novel","detail":true,"state":"partial"}],"months":[27,45,52,38,55,34,44,56,47,42,60,62],"modOrder":["저분자","키나제·표적 저분자","단클론항체","이중항체·T세포 인게이저","항체약물접합체 (ADC)","펩타이드·단백질·효소","올리고뉴클레오타이드","진단·영상·기타"],"modYears":[2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"modCounts":{"2013":[17,4,1,0,1,0,1,3],"2014":[26,4,5,1,0,4,0,1],"2015":[26,7,9,0,0,3,0,0],"2016":[8,1,7,0,0,2,2,2],"2017":[21,8,8,1,1,7,0,0],"2018":[28,12,11,0,1,4,2,1],"2019":[23,7,5,0,3,3,2,5],"2020":[25,9,8,2,2,1,2,4],"2021":[22,7,6,1,2,8,2,2],"2022":[11,5,6,4,1,5,1,4],"2023":[22,8,8,4,0,8,4,1],"2024":[21,7,10,3,0,3,2,4],"2025":[19,11,8,1,2,2,3,0],"2026":[14,0,2,0,0,7,0,1]},"grades":{"A":310,"B":125,"C":168},"gradeLabel":{"A":"FDA 공식(현행)","B":"FDA 공식문서 미러","C":"2차 자료"},"rows":[{"y":2013,"d":"2013-01-25","b":"Nesina","i":"alogliptin","u":"Type 2 diabetes glycemic control","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-01-29","b":"Kynamro","i":"mipomersen sodium","u":"Homozygous familial hypercholesterolemia","m":"올리고뉴클레오타이드","g":"B","c":false},{"y":2013,"d":"2013-02-08","b":"Pomalyst","i":"pomalidomide","u":"Multiple myeloma after prior treatment failure","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-02-22","b":"Kadcyla","i":"ado-trastuzumab emtansine","u":"HER2-positive metastatic breast cancer","m":"항체약물접합체 (ADC)","g":"B","c":false},{"y":2013,"d":"2013-02-26","b":"Osphena","i":"ospemifene","u":"Dyspareunia from menopausal vaginal atrophy","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-03-13","b":"Lymphoseek","i":"technetium Tc 99m tilmanocept","u":"Lymph node imaging in breast cancer/melanoma","m":"진단·영상·기타","g":"B","c":false},{"y":2013,"d":"2013-03-20","b":"Dotarem","i":"gadoterate meglumine","u":"Brain/spine MRI imaging","m":"진단·영상·기타","g":"B","c":false},{"y":2013,"d":"2013-03-27","b":"Tecfidera","i":"dimethyl fumarate","u":"Relapsing multiple sclerosis","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-03-29","b":"Invokana","i":"canagliflozin","u":"Type 2 diabetes glycemic control","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-05-10","b":"Breo Ellipta","i":"fluticasone furoate/vilanterol","u":"COPD maintenance treatment","m":"저분자","g":"B","c":true},{"y":2013,"d":"2013-05-15","b":"Xofigo","i":"radium Ra 223 dichloride","u":"Metastatic castration-resistant prostate cancer","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-05-29","b":"Mekinist","i":"trametinib","u":"BRAF V600E/V600K tumors","m":"키나제·표적 저분자","g":"B","c":false},{"y":2013,"d":"2013-05-29","b":"Tafinlar","i":"dabrafenib","u":"BRAF V600E melanoma","m":"키나제·표적 저분자","g":"B","c":false},{"y":2013,"d":"2013-07-12","b":"Gilotrif","i":"afatinib","u":"EGFR-mutant metastatic lung cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2013,"d":"2013-08-12","b":"Tivicay","i":"dolutegravir","u":"HIV-1 infection","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-09-30","b":"Brintellix","i":"vortioxetine","u":"Major depressive disorder","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-10-03","b":"Duavee","i":"conjugated estrogens/bazedoxifene","u":"Menopausal hot flashes; osteoporosis prevention","m":"저분자","g":"B","c":true},{"y":2013,"d":"2013-10-08","b":"Adempas","i":"riociguat","u":"Pulmonary hypertension","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-10-18","b":"Opsumit","i":"macitentan","u":"Pulmonary arterial hypertension","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-10-25","b":"Vizamyl","i":"flutemetamol F 18","u":"Alzheimer's/dementia PET brain imaging","m":"진단·영상·기타","g":"B","c":false},{"y":2013,"d":"2013-11-01","b":"Gazyva","i":"obinutuzumab","u":"Chronic lymphocytic leukemia","m":"단클론항체","g":"B","c":false},{"y":2013,"d":"2013-11-08","b":"Aptiom","i":"eslicarbazepine acetate","u":"Epilepsy adjunctive therapy","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-11-13","b":"Imbruvica","i":"ibrutinib","u":"Mantle cell lymphoma","m":"키나제·표적 저분자","g":"B","c":false},{"y":2013,"d":"2013-11-14","b":"Luzu","i":"luliconazole","u":"Fungal skin infections (tinea)","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-11-22","b":"Olysio","i":"simeprevir","u":"Chronic hepatitis C","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-12-06","b":"Sovaldi","i":"sofosbuvir","u":"Chronic hepatitis C","m":"저분자","g":"B","c":false},{"y":2013,"d":"2013-12-18","b":"Anoro Ellipta","i":"umeclidinium/vilanterol","u":"COPD maintenance treatment","m":"저분자","g":"B","c":true},{"y":2014,"d":"","b":"Akynzeo","i":"netupitant/palonosetron","u":"Chemo-induced nausea/vomiting","m":"저분자","g":"C","c":true},{"y":2014,"d":"","b":"Beleodaq","i":"belinostat","u":"Relapsed/refractory peripheral T-cell lymphoma","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Belsomra","i":"suvorexant","u":"Insomnia","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Blincyto","i":"blinatumomab","u":"Ph-negative relapsed/refractory B-cell ALL","m":"이중항체·T세포 인게이저","g":"C","c":false},{"y":2014,"d":"","b":"Cerdelga","i":"eliglustat","u":"Gaucher disease type 1","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Cyramza","i":"ramucirumab","u":"Advanced gastric/lung cancers","m":"단클론항체","g":"C","c":false},{"y":2014,"d":"","b":"Dalvance","i":"dalbavancin","u":"Acute bacterial skin infections","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Entyvio","i":"vedolizumab","u":"Ulcerative colitis/Crohn's disease","m":"단클론항체","g":"C","c":false},{"y":2014,"d":"","b":"Esbriet","i":"pirfenidone","u":"Idiopathic pulmonary fibrosis","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Farxiga","i":"dapagliflozin","u":"Type 2 diabetes glycemic control","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Harvoni","i":"ledipasvir/sofosbuvir","u":"Chronic hepatitis C genotype 1","m":"저분자","g":"C","c":true},{"y":2014,"d":"","b":"Hetlioz","i":"tasimelteon","u":"Non-24-hour sleep-wake disorder","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Impavido","i":"miltefosine","u":"Leishmaniasis","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Jardiance","i":"empagliflozin","u":"Type 2 diabetes glycemic control","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Jublia","i":"efinaconazole","u":"Toenail onychomycosis","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Kerydin","i":"tavaborole","u":"Toenail onychomycosis","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Keytruda","i":"pembrolizumab","u":"Unresectable/metastatic melanoma","m":"단클론항체","g":"C","c":false},{"y":2014,"d":"","b":"Lumason","i":"sulfur hexafluoride lipid microsphere","u":"Cardiac ultrasound contrast agent","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Lynparza","i":"olaparib","u":"Advanced ovarian cancer with BRCA mutations","m":"키나제·표적 저분자","g":"C","c":false},{"y":2014,"d":"","b":"Movantik","i":"naloxegol","u":"Opioid-induced constipation","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Myalept","i":"metreleptin","u":"Leptin deficiency complications","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Neuraceq","i":"florbetaben F 18","u":"PET imaging for Alzheimer's evaluation","m":"진단·영상·기타","g":"C","c":false},{"y":2014,"d":"","b":"Northera","i":"droxidopa","u":"Symptomatic neurogenic orthostatic hypotension","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Ofev","i":"nintedanib","u":"Idiopathic pulmonary fibrosis","m":"키나제·표적 저분자","g":"C","c":false},{"y":2014,"d":"","b":"Opdivo","i":"nivolumab","u":"Unresectable/metastatic melanoma","m":"단클론항체","g":"C","c":false},{"y":2014,"d":"","b":"Orbactiv","i":"oritavancin","u":"Acute bacterial skin infections","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Otezla","i":"apremilast","u":"Psoriatic arthritis/plaque psoriasis","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Plegridy","i":"peginterferon beta-1a","u":"Relapsing multiple sclerosis","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2014,"d":"","b":"Rapivab","i":"peramivir","u":"Acute uncomplicated influenza","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Sivextro","i":"tedizolid phosphate","u":"Acute bacterial skin infections","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Striverdi Respimat","i":"olodaterol","u":"COPD maintenance bronchodilator","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Sylvant","i":"siltuximab","u":"Multicentric Castleman's disease","m":"단클론항체","g":"C","c":false},{"y":2014,"d":"","b":"Tanzeum","i":"albiglutide","u":"Type 2 diabetes glycemic control","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2014,"d":"","b":"Trulicity","i":"dulaglutide","u":"Type 2 diabetes glycemic control","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2014,"d":"","b":"Viekira Pak","i":"ombitasvir/paritaprevir/ritonavir/dasabuvir","u":"Chronic hepatitis C genotype 1","m":"저분자","g":"C","c":true},{"y":2014,"d":"","b":"Vimizim","i":"elosulfase alfa","u":"Mucopolysaccharidosis type IVA","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2014,"d":"","b":"Xtoro","i":"finafloxacin","u":"Acute otitis externa","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Zerbaxa","i":"ceftolozane/tazobactam","u":"Intra-abdominal/urinary tract infections","m":"저분자","g":"C","c":true},{"y":2014,"d":"","b":"Zontivity","i":"vorapaxar","u":"Reduction of thrombotic cardiovascular events","m":"저분자","g":"C","c":false},{"y":2014,"d":"","b":"Zydelig","i":"idelalisib","u":"Relapsed CLL/lymphomas","m":"키나제·표적 저분자","g":"C","c":false},{"y":2014,"d":"","b":"Zykadia","i":"ceritinib","u":"ALK-positive metastatic NSCLC","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-01-08","b":"Savaysa","i":"edoxaban","u":"Reduce risk of stroke/systemic embolism in nonvalvular atrial fibrillation","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-01-21","b":"Cosentyx","i":"secukinumab","u":"Moderate-to-severe plaque psoriasis, psoriatic arthritis, ankylosing spondylitis","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-01-23","b":"Natpara","i":"parathyroid hormone","u":"Adjunct to calcium/vitamin D to control hypocalcemia in hypoparathyroidism","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-02-03","b":"Ibrance","i":"palbociclib","u":"ER-positive HER2-negative metastatic breast cancer with letrozole","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-02-13","b":"Lenvima","i":"lenvatinib","u":"Radioactive iodine-refractory differentiated thyroid cancer","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-02-23","b":"Farydak","i":"panobinostat","u":"Multiple myeloma with bortezomib/dexamethasone","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-02-25","b":"Avycaz","i":"ceftazidime/avibactam","u":"Complicated urinary tract and intra-abdominal infections","m":"저분자","g":"C","c":true},{"y":2015,"d":"2015-03-06","b":"Cresemba","i":"isavuconazonium sulfate","u":"Invasive aspergillosis and invasive mucormycosis","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-03-10","b":"Unituxin","i":"dinutuximab","u":"Pediatric high-risk neuroblastoma with GM-CSF","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-03-17","b":"Cholbam","i":"cholic acid","u":"Bile acid synthesis disorders; peroxisomal disorders","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-04-15","b":"Corlanor","i":"ivabradine","u":"Reduce hospitalization risk from worsening chronic heart failure","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-04-29","b":"Kybella","i":"deoxycholic acid","u":"Improve appearance of moderate-to-severe submental fat","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-05-27","b":"Viberzi","i":"eluxadoline","u":"Irritable bowel syndrome with diarrhea in adults","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-06-22","b":"Kengreal","i":"cangrelor","u":"Adjunct to PCI to reduce periprocedural MI risk","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-07-02","b":"Orkambi","i":"lumacaftor/ivacaftor","u":"Cystic fibrosis homozygous for F508del mutation","m":"저분자","g":"C","c":true},{"y":2015,"d":"2015-07-07","b":"Entresto","i":"sacubitril/valsartan","u":"Reduce cardiovascular death/hospitalization from heart failure","m":"저분자","g":"C","c":true},{"y":2015,"d":"2015-07-10","b":"Rexulti","i":"brexpiprazole","u":"Adjunct for major depressive disorder; schizophrenia","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-07-24","b":"Daklinza","i":"daclatasvir","u":"Chronic HCV genotype 3 infection with sofosbuvir","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-07-24","b":"Odomzo","i":"sonidegib","u":"Locally advanced basal-cell carcinoma","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-07-24","b":"Praluent","i":"alirocumab","u":"Heterozygous familial hypercholesterolemia or atherosclerotic CVD","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-08-18","b":"Addyi","i":"flibanserin","u":"Hypoactive sexual desire disorder in premenopausal women","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-08-27","b":"Repatha","i":"evolocumab","u":"Heterozygous familial hypercholesterolemia or atherosclerotic CVD","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-09-01","b":"Varubi","i":"rolapitant","u":"Prevention of delayed chemotherapy-induced nausea and vomiting","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-09-04","b":"Xuriden","i":"uridine triacetate","u":"Hereditary orotic aciduria","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-09-17","b":"Vraylar","i":"cariprazine","u":"Schizophrenia; acute manic/mixed episodes of bipolar I disorder","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-09-22","b":"Lonsurf","i":"trifluridine/tipiracil","u":"Metastatic colorectal cancer after prior chemotherapy","m":"저분자","g":"C","c":true},{"y":2015,"d":"2015-09-25","b":"Tresiba","i":"insulin degludec","u":"Improve glycemic control in adults with diabetes","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2015,"d":"2015-10-05","b":"Aristada","i":"aripiprazole lauroxil","u":"Schizophrenia in adults","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-10-16","b":"Praxbind","i":"idarucizumab","u":"Reversal of dabigatran anticoagulant effect","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-10-21","b":"Veltassa","i":"patiromer","u":"Hyperkalemia in adults","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-10-23","b":"Strensiq","i":"asfotase alfa","u":"Perinatal/infantile- and juvenile-onset hypophosphatasia","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2015,"d":"2015-10-23","b":"Yondelis","i":"trabectedin","u":"Unresectable/metastatic liposarcoma or leiomyosarcoma","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-11-04","b":"Nucala","i":"mepolizumab","u":"Add-on maintenance treatment for severe eosinophilic asthma","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-11-05","b":"Genvoya","i":"elvitegravir/cobicistat/emtricitabine/tenofovir alafenamide","u":"Complete regimen for HIV-1 infection","m":"저분자","g":"C","c":true},{"y":2015,"d":"2015-11-10","b":"Cotellic","i":"cobimetinib","u":"Unresectable/metastatic melanoma with vemurafenib","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-11-13","b":"Tagrisso","i":"osimertinib","u":"Metastatic EGFR T790M-positive NSCLC","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-11-16","b":"Darzalex","i":"daratumumab","u":"Multiple myeloma after at least three prior lines of therapy","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-11-20","b":"Ninlaro","i":"ixazomib","u":"Multiple myeloma with lenalidomide/dexamethasone","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-11-24","b":"Portrazza","i":"necitumumab","u":"First-line metastatic squamous NSCLC","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-11-30","b":"Empliciti","i":"elotuzumab","u":"Multiple myeloma with lenalidomide/dexamethasone","m":"단클론항체","g":"C","c":false},{"y":2015,"d":"2015-12-08","b":"Kanuma","i":"sebelipase alfa","u":"Lysosomal acid lipase deficiency","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2015,"d":"2015-12-11","b":"Alecensa","i":"alectinib","u":"ALK-positive metastatic NSCLC progressed on crizotinib","m":"키나제·표적 저분자","g":"C","c":false},{"y":2015,"d":"2015-12-15","b":"Bridion","i":"sugammadex","u":"Reversal of rocuronium/vecuronium-induced neuromuscular blockade","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-12-21","b":"Uptravi","i":"selexipag","u":"Pulmonary arterial hypertension","m":"저분자","g":"C","c":false},{"y":2015,"d":"2015-12-22","b":"Zurampic","i":"lesinurad","u":"Hyperuricemia associated with gout","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-01-28","b":"Zepatier","i":"elbasvir and grazoprevir","u":"Chronic hepatitis C virus genotypes 1 and 4 in adults","m":"저분자","g":"C","c":true},{"y":2016,"d":"2016-02-18","b":"Briviact","i":"brivaracetam","u":"Partial onset seizures in epilepsy patients age 16 and older","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-03-18","b":"Anthim","i":"obiltoxaximab","u":"Inhalational anthrax with antibacterial drugs","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-03-22","b":"Taltz","i":"ixekizumab","u":"Moderate-to-severe plaque psoriasis in adults","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-03-23","b":"Cinqair","i":"reslizumab","u":"Severe asthma","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-03-30","b":"Defitelio","i":"defibrotide sodium","u":"Hepatic veno-occlusive disease after stem cell transplant","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2016,"d":"2016-04-11","b":"Venclexta","i":"venetoclax","u":"Chronic lymphocytic leukemia with specific chromosomal abnormality","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-04-29","b":"Nuplazid","i":"pimavanserin","u":"Hallucinations and delusions in Parkinson's disease psychosis","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-05-18","b":"Tecentriq","i":"atezolizumab","u":"Urothelial carcinoma","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-05-27","b":"Axumin","i":"fluciclovine F 18","u":"Diagnostic imaging for recurrent prostate cancer","m":"진단·영상·기타","g":"C","c":false},{"y":2016,"d":"2016-05-27","b":"Ocaliva","i":"obeticholic acid","u":"Primary biliary cholangitis","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-05-27","b":"Zinbryta","i":"daclizumab","u":"Multiple sclerosis","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-06-01","b":"NETSPOT","i":"gallium Ga 68 dotatate","u":"Diagnostic imaging for neuroendocrine tumors","m":"진단·영상·기타","g":"C","c":false},{"y":2016,"d":"2016-06-28","b":"Epclusa","i":"sofosbuvir and velpatasvir","u":"All six major forms of hepatitis C virus","m":"저분자","g":"C","c":true},{"y":2016,"d":"2016-07-11","b":"Xiidra","i":"lifitegrast","u":"Signs and symptoms of dry eye disease","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-07-27","b":"Adlyxin","i":"lixisenatide","u":"Improve glycemic control in type 2 diabetes","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2016,"d":"2016-09-19","b":"Exondys 51","i":"eteplirsen","u":"Duchenne muscular dystrophy","m":"올리고뉴클레오타이드","g":"C","c":false},{"y":2016,"d":"2016-10-19","b":"Lartruvo","i":"olaratumab","u":"Certain types of soft tissue sarcoma in adults","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-10-21","b":"Zinplava","i":"bezlotoxumab","u":"Reduce recurrence of Clostridium difficile infection","m":"단클론항체","g":"C","c":false},{"y":2016,"d":"2016-12-14","b":"Eucrisa","i":"crisaborole","u":"Mild to moderate atopic dermatitis","m":"저분자","g":"C","c":false},{"y":2016,"d":"2016-12-19","b":"Rubraca","i":"rucaparib","u":"Certain type of ovarian cancer","m":"키나제·표적 저분자","g":"C","c":false},{"y":2016,"d":"2016-12-23","b":"Spinraza","i":"nusinersen","u":"Spinal muscular atrophy","m":"올리고뉴클레오타이드","g":"C","c":false},{"y":2017,"d":"2017-01-19","b":"Trulance","i":"plecanatide","u":"Chronic idiopathic constipation in adults","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-02-07","b":"Parsabiv","i":"etelcalcetide","u":"Secondary hyperparathyroidism in chronic kidney disease on hemodialysis","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-02-09","b":"Emflaza","i":"deflazacort","u":"Duchenne muscular dystrophy, patients age 5 and older","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-02-15","b":"Siliq","i":"brodalumab","u":"Moderate-to-severe plaque psoriasis in adults","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-02-28","b":"Xermelo","i":"telotristat ethyl","u":"Carcinoid syndrome diarrhea with somatostatin analog therapy","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-03-13","b":"Kisqali","i":"ribociclib","u":"HR-positive HER2-negative advanced or metastatic breast cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-03-21","b":"Xadago","i":"safinamide","u":"Add-on treatment for Parkinson's disease","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-03-23","b":"Bavencio","i":"avelumab","u":"Metastatic Merkel cell carcinoma","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-03-23","b":"Symproic","i":"naldemedine","u":"Opioid-induced constipation in adults with chronic non-cancer pain","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-03-27","b":"Zejula","i":"niraparib","u":"Maintenance treatment of recurrent epithelial ovarian cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-03-28","b":"Dupixent","i":"dupilumab","u":"Moderate-to-severe atopic dermatitis in adults","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-03-28","b":"Ocrevus","i":"ocrelizumab","u":"Relapsing and primary progressive multiple sclerosis","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-04-03","b":"Austedo","i":"deutetrabenazine","u":"Chorea associated with Huntington's disease","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-04-11","b":"Ingrezza","i":"valbenazine","u":"Tardive dyskinesia in adults","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-04-27","b":"Brineura","i":"cerliponase alfa","u":"CLN2 form of Batten disease","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-04-28","b":"Alunbrig","i":"brigatinib","u":"ALK-positive metastatic NSCLC after crizotinib","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-04-28","b":"Rydapt","i":"midostaurin","u":"Newly diagnosed AML with FLT3 mutation","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-04-28","b":"Tymlos","i":"abaloparatide","u":"Osteoporosis in postmenopausal women at high fracture risk","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-05-01","b":"Imfinzi","i":"durvalumab","u":"Locally advanced or metastatic urothelial carcinoma","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-05-05","b":"Radicava","i":"edaravone","u":"Amyotrophic lateral sclerosis","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-05-22","b":"Kevzara","i":"sarilumab","u":"Moderately to severely active rheumatoid arthritis","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-06-19","b":"Baxdela","i":"delafloxacin","u":"Acute bacterial skin and skin structure infections","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-06-23","b":"Bevyxxa","i":"betrixaban","u":"Venous thromboembolism prophylaxis in acute medically ill adults","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-07-13","b":"Tremfya","i":"guselkumab","u":"Moderate-to-severe plaque psoriasis in adults","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-07-17","b":"Nerlynx","i":"neratinib","u":"Extended adjuvant treatment of early-stage HER2-positive breast cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-07-18","b":"Vosevi","i":"sofosbuvir/velpatasvir/voxilaprevir","u":"Chronic hepatitis C virus genotypes 1-6","m":"저분자","g":"B","c":true},{"y":2017,"d":"2017-08-01","b":"Idhifa","i":"enasidenib","u":"Relapsed or refractory AML with IDH2 mutation","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-08-03","b":"Mavyret","i":"glecaprevir/pibrentasvir","u":"Chronic hepatitis C virus genotypes 1-6","m":"저분자","g":"B","c":true},{"y":2017,"d":"2017-08-17","b":"Besponsa","i":"inotuzumab ozogamicin","u":"Relapsed or refractory B-cell precursor acute lymphoblastic leukemia","m":"항체약물접합체 (ADC)","g":"B","c":false},{"y":2017,"d":"2017-08-29","b":"Benznidazole","i":"benznidazole","u":"Chagas disease in children ages 2 to 12 years","m":"저분자","g":"C","c":false},{"y":2017,"d":"2017-08-29","b":"Vabomere","i":"meropenem/vaborbactam","u":"Complicated urinary tract infections including pyelonephritis","m":"저분자","g":"B","c":true},{"y":2017,"d":"2017-09-14","b":"Aliqopa","i":"copanlisib","u":"Relapsed follicular lymphoma in adults","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-09-15","b":"Solosec","i":"secnidazole","u":"Bacterial vaginosis in adult women","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-09-28","b":"Verzenio","i":"abemaciclib","u":"HR-positive HER2-negative advanced or metastatic breast cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-10-31","b":"Calquence","i":"acalabrutinib","u":"Mantle cell lymphoma in adults","m":"키나제·표적 저분자","g":"B","c":false},{"y":2017,"d":"2017-11-02","b":"Vyzulta","i":"latanoprostene bunod","u":"Elevated intraocular pressure in open-angle glaucoma","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-11-08","b":"Prevymis","i":"letermovir","u":"Prevention of cytomegalovirus infection in transplant patients","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-11-14","b":"Fasenra","i":"benralizumab","u":"Moderate-to-severe eosinophilic asthma","m":"단클론항체","g":"B","c":false},{"y":2017,"d":"2017-11-15","b":"Mepsevii","i":"vestronidase alfa","u":"Mucopolysaccharidosis type VII (Sly syndrome)","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-11-16","b":"Hemlibra","i":"emicizumab-kxwh","u":"Prevention of bleeding in hemophilia A with Factor VIII inhibitors","m":"이중항체·T세포 인게이저","g":"B","c":false},{"y":2017,"d":"2017-12-05","b":"Ozempic","i":"semaglutide","u":"Type 2 diabetes mellitus in adults","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-12-11","b":"Xepi","i":"ozenoxacin","u":"Topical treatment of impetigo","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-12-18","b":"Rhopressa","i":"netarsudil","u":"Elevated intraocular pressure in open-angle glaucoma","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-12-19","b":"Steglatro","i":"ertugliflozin","u":"Type 2 diabetes mellitus","m":"저분자","g":"B","c":false},{"y":2017,"d":"2017-12-20","b":"Macrilen","i":"macimorelin","u":"Diagnostic agent for adult growth hormone deficiency","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2017,"d":"2017-12-21","b":"Giapreza","i":"angiotensin II","u":"Hypotension in adults with distributive or vasodilatory shock","m":"저분자","g":"B","c":false},{"y":2018,"d":"2018-01-26","b":"Lutathera","i":"lutetium Lu 177 dotatate","u":"Somatostatin receptor-positive gastroenteropancreatic neuroendocrine tumors","m":"진단·영상·기타","g":"C","c":false},{"y":2018,"d":"2018-02-07","b":"Biktarvy","i":"bictegravir/emtricitabine/tenofovir alafenamide","u":"HIV-1 infection","m":"저분자","g":"C","c":true},{"y":2018,"d":"2018-02-13","b":"Symdeko","i":"tezacaftor/ivacaftor","u":"Cystic fibrosis in patients 12 and older with responsive mutations","m":"저분자","g":"C","c":true},{"y":2018,"d":"2018-02-14","b":"Erleada","i":"apalutamide","u":"Non-metastatic castration-resistant prostate cancer","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-03-06","b":"Trogarzo","i":"ibalizumab-uiyk","u":"Multidrug-resistant HIV-1 in treatment-experienced adults","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-03-21","b":"Ilumya","i":"tildrakizumab-asmn","u":"Moderate-to-severe plaque psoriasis in adults","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-04-17","b":"Crysvita","i":"burosumab-twza","u":"X-linked hypophosphatemia in patients 1 year and older","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-04-17","b":"Tavalisse","i":"fostamatinib disodium hexahydrate","u":"Chronic immune thrombocytopenia","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-04-19","b":"Akynzeo IV","i":"fosnetupitant/palonosetron","u":"Prevention of nausea and vomiting with highly emetogenic chemotherapy","m":"저분자","g":"C","c":true},{"y":2018,"d":"2018-05-16","b":"Lucemyra","i":"lofexidine","u":"Mitigation of opioid withdrawal symptoms in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-05-17","b":"Aimovig","i":"erenumab-aooe","u":"Migraine prevention in adults","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-05-18","b":"Lokelma","i":"sodium zirconium cyclosilicate","u":"Hyperkalemia in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-05-21","b":"Doptelet","i":"avatrombopag","u":"Thrombocytopenia in chronic liver disease undergoing procedures","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-05-24","b":"Palynziq","i":"pegvaliase-pqpz","u":"Reduce blood phenylalanine in adults with phenylketonuria","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2018,"d":"2018-05-31","b":"Olumiant","i":"baricitinib","u":"Moderate-to-severe active rheumatoid arthritis","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-06-13","b":"Moxidectin","i":"moxidectin","u":"Onchocerciasis in patients 12 and older","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-06-25","b":"Epidiolex","i":"cannabidiol","u":"Seizures associated with Lennox-Gastaut and Dravet syndromes","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-06-25","b":"Zemdri","i":"plazomicin","u":"Complicated urinary tract infections in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-06-27","b":"Braftovi","i":"encorafenib","u":"Unresectable or metastatic BRAF-mutant melanoma with binimetinib","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-06-27","b":"Mektovi","i":"binimetinib","u":"Unresectable or metastatic BRAF-mutant melanoma with encorafenib","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-07-13","b":"Tpoxx","i":"tecovirimat","u":"Human smallpox disease","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-07-20","b":"Krintafel","i":"tafenoquine","u":"Radical cure of Plasmodium vivax malaria in patients 16 and older","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-07-20","b":"Tibsovo","i":"ivosidenib","u":"Relapsed or refractory AML with susceptible IDH1 mutation","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-07-23","b":"Orilissa","i":"elagolix","u":"Moderate-to-severe pain associated with endometriosis","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-07-27","b":"Omegaven","i":"fish oil triglycerides","u":"Parenteral nutrition-associated cholestasis in pediatric patients","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-07-31","b":"Mulpleta","i":"lusutrombopag","u":"Thrombocytopenia in chronic liver disease undergoing procedures","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-08-08","b":"Poteligeo","i":"mogamulizumab-kpkc","u":"Relapsed or refractory mycosis fungoides and Sezary syndrome","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-08-10","b":"Annovera","i":"segesterone acetate/ethinyl estradiol","u":"Pregnancy prevention","m":"저분자","g":"C","c":true},{"y":2018,"d":"2018-08-10","b":"Galafold","i":"migalastat","u":"Fabry disease in adults with confirmed GLA gene variants","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-08-10","b":"Onpattro","i":"patisiran","u":"Polyneuropathy of hereditary transthyretin-mediated amyloidosis","m":"올리고뉴클레오타이드","g":"C","c":false},{"y":2018,"d":"2018-08-20","b":"Diacomit","i":"stiripentol","u":"Seizures associated with Dravet syndrome in patients 2 and older","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-08-22","b":"Oxervate","i":"cenegermin-bkbj","u":"Neurotrophic keratitis","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-08-23","b":"Takhzyro","i":"lanadelumab-flyo","u":"Hereditary angioedema attack prevention in patients 12 and older","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-08-27","b":"Xerava","i":"eravacycline","u":"Complicated intra-abdominal infections in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-08-30","b":"Pifeltro","i":"doravirine","u":"HIV-1 infection in antiretroviral therapy-naive adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-09-13","b":"Lumoxiti","i":"moxetumomab pasudotox-tdfk","u":"Relapsed or refractory hairy-cell leukemia","m":"항체약물접합체 (ADC)","g":"C","c":false},{"y":2018,"d":"2018-09-14","b":"Ajovy","i":"fremanezumab-vfrm","u":"Migraine prevention in adults","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-09-24","b":"Copiktra","i":"duvelisib","u":"Relapsed or refractory chronic lymphocytic leukemia","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-09-27","b":"Emgality","i":"galcanezumab-gnlm","u":"Migraine prevention in adults","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-09-27","b":"Vizimpro","i":"dacomitinib","u":"First-line metastatic NSCLC with EGFR mutations","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-09-28","b":"Libtayo","i":"cemiplimab-rwlc","u":"Locally advanced or metastatic cutaneous squamous-cell carcinoma","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-10-01","b":"Seysara","i":"sarecycline","u":"Non-nodular moderate-to-severe acne vulgaris in patients 9 and older","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-10-02","b":"Nuzyra","i":"omadacycline","u":"Community-acquired bacterial pneumonia and acute skin infections","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-10-05","b":"Revcovi","i":"elapegademase-lvlr","u":"Adenosine deaminase severe combined immune deficiency","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2018,"d":"2018-10-05","b":"Tegsedi","i":"inotersen","u":"Polyneuropathy of hereditary transthyretin-mediated amyloidosis","m":"올리고뉴클레오타이드","g":"C","c":false},{"y":2018,"d":"2018-10-16","b":"Talzenna","i":"talazoparib","u":"HER2-negative breast cancer with BRCA mutations","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-10-24","b":"Xofluza","i":"baloxavir marboxil","u":"Acute uncomplicated influenza in patients 12 and older","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-11-02","b":"Lorbrena","i":"lorlatinib","u":"Metastatic ALK-positive NSCLC after prior ALK inhibitor","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-11-08","b":"Yupelri","i":"revefenacin","u":"Chronic obstructive pulmonary disease maintenance treatment","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-11-16","b":"Aemcolo","i":"rifamycin","u":"Travelers diarrhea caused by noninvasive E. coli","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-11-20","b":"Gamifant","i":"emapalumab-lzsg","u":"Primary hemophagocytic lymphohistiocytosis","m":"단클론항체","g":"C","c":false},{"y":2018,"d":"2018-11-21","b":"Daurismo","i":"glasdegib","u":"Newly diagnosed AML in elderly adults or those with comorbidities","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-11-26","b":"Vitrakvi","i":"larotrectinib","u":"Solid tumors with NTRK gene fusion","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-11-28","b":"Firdapse","i":"amifampridine","u":"Lambert-Eaton myasthenic syndrome in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-11-28","b":"Xospata","i":"gilteritinib","u":"Relapsed or refractory AML with FLT3 mutation","m":"키나제·표적 저분자","g":"C","c":false},{"y":2018,"d":"2018-12-14","b":"Motegrity","i":"prucalopride","u":"Chronic idiopathic constipation in adults","m":"저분자","g":"C","c":false},{"y":2018,"d":"2018-12-20","b":"Asparlas","i":"calaspargase pegol-mknl","u":"Acute lymphoblastic leukemia as part of a chemotherapy regimen","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2018,"d":"2018-12-21","b":"Elzonris","i":"tagraxofusp-erzs","u":"Blastic plasmacytoid dendritic-cell neoplasm in patients 2 and older","m":"펩타이드·단백질·효소","g":"C","c":false},{"y":2018,"d":"2018-12-21","b":"Ultomiris","i":"ravulizumab-cwvz","u":"Paroxysmal nocturnal hemoglobinuria in adults","m":"단클론항체","g":"C","c":false},{"y":2019,"d":"2019-02-01","b":"Jeuveau","i":"prabotulinumtoxinA-xvfs","u":"Improve appearance of glabellar lines","m":"진단·영상·기타","g":"A","c":false},{"y":2019,"d":"2019-02-06","b":"Cablivi","i":"caplacizumab-yhdp","u":"Acquired thrombotic thrombocytopenic purpura","m":"단클론항체","g":"A","c":false},{"y":2019,"d":"2019-02-13","b":"Egaten","i":"triclabendazole","u":"Fascioliasis","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-03-19","b":"Zulresso","i":"brexanolone","u":"Postpartum depression","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-03-20","b":"Sunosi","i":"solriamfetol","u":"Excessive daytime sleepiness in narcolepsy or obstructive sleep apnea","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-03-26","b":"Mayzent","i":"siponimod","u":"Relapsing forms of multiple sclerosis","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-04-09","b":"Evenity","i":"romosozumab-aqqg","u":"Osteoporosis","m":"단클론항체","g":"A","c":false},{"y":2019,"d":"2019-04-12","b":"Balversa","i":"erdafitinib","u":"Locally advanced or metastatic bladder cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-04-23","b":"Skyrizi","i":"risankizumab-rzaa","u":"Moderate-to-severe plaque psoriasis","m":"단클론항체","g":"A","c":false},{"y":2019,"d":"2019-05-03","b":"Vyndaqel","i":"tafamidis meglumine","u":"Cardiomyopathy from transthyretin-mediated amyloidosis","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-05-24","b":"Piqray","i":"alpelisib","u":"Advanced or metastatic breast cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-06-10","b":"Polivy","i":"polatuzumab vedotin-piiq","u":"Relapsed or refractory diffuse large B-cell lymphoma","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2019,"d":"2019-06-21","b":"Vyleesi","i":"bremelanotide","u":"Hypoactive sexual desire disorder in premenopausal women","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2019,"d":"2019-07-03","b":"Xpovio","i":"selinexor","u":"Relapsed or refractory multiple myeloma","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-07-16","b":"Recarbrio","i":"imipenem/cilastatin/relebactam","u":"Complicated urinary tract and intra-abdominal infections","m":"저분자","g":"A","c":true},{"y":2019,"d":"2019-07-25","b":"Accrufer","i":"ferric maltol","u":"Iron deficiency anemia","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-07-30","b":"Nubeqa","i":"darolutamide","u":"Non-metastatic prostate cancer","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-08-02","b":"Turalio","i":"pexidartinib","u":"Symptomatic tenosynovial giant cell tumor","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-08-14","b":"Pretomanid","i":"pretomanid","u":"Treatment-resistant forms of tuberculosis","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-08-14","b":"Wakix","i":"pitolisant","u":"Excessive daytime sleepiness in narcolepsy","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-08-15","b":"Rozlytrek","i":"entrectinib","u":"Metastatic NSCLC and solid tumors with NTRK gene fusion","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-08-16","b":"Inrebic","i":"fedratinib","u":"Certain types of myelofibrosis","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-08-16","b":"Rinvoq","i":"upadacitinib","u":"Moderately to severely active rheumatoid arthritis","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-08-19","b":"Xenleta","i":"lefamulin","u":"Community-acquired bacterial pneumonia","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-08-21","b":"Ga 68 DOTATOC","i":"gallium Ga 68 DOTATOC","u":"Diagnostic agent for neuroendocrine tumors","m":"진단·영상·기타","g":"A","c":false},{"y":2019,"d":"2019-08-27","b":"Nourianz","i":"istradefylline","u":"Parkinson's disease off episodes","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-09-12","b":"Ibsrela","i":"tenapanor","u":"Irritable bowel syndrome with constipation","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-10-04","b":"Aklief","i":"trifarotene","u":"Acne vulgaris","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-10-07","b":"Beovu","i":"brolucizumab-dbll","u":"Wet age-related macular degeneration","m":"단클론항체","g":"A","c":false},{"y":2019,"d":"2019-10-08","b":"Scenesse","i":"afamelanotide","u":"Increase pain-free light exposure in erythropoietic protoporphyria","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2019,"d":"2019-10-10","b":"Fluorodopa F 18","i":"fluorodopa F 18","u":"Diagnostic agent for Parkinsonian syndromes","m":"진단·영상·기타","g":"A","c":false},{"y":2019,"d":"2019-10-11","b":"Reyvow","i":"lasmiditan","u":"Migraine with or without aura","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-10-21","b":"Trikafta","i":"elexacaftor/tezacaftor/ivacaftor","u":"Cystic fibrosis","m":"저분자","g":"A","c":true},{"y":2019,"d":"2019-11-07","b":"ExEm Foam","i":"air polymer-type A","u":"Diagnostic agent for fallopian tube assessment","m":"진단·영상·기타","g":"A","c":false},{"y":2019,"d":"2019-11-08","b":"Reblozyl","i":"luspatercept-aamt","u":"Anemia associated with beta thalassemia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2019,"d":"2019-11-14","b":"Brukinsa","i":"zanubrutinib","u":"Mantle cell lymphoma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2019,"d":"2019-11-14","b":"Fetroja","i":"cefiderocol","u":"Complicated urinary tract infection","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-11-15","b":"Adakveo","i":"crizanlizumab-tmca","u":"Reduce vaso-occlusive crises in sickle cell disease","m":"단클론항체","g":"A","c":false},{"y":2019,"d":"2019-11-20","b":"Givlaari","i":"givosiran","u":"Acute hepatic porphyria","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2019,"d":"2019-11-21","b":"Xcopri","i":"cenobamate","u":"Partial-onset seizures","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-11-25","b":"Oxbryta","i":"voxelotor","u":"Sickle cell disease","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-12-12","b":"Vyondys 53","i":"golodirsen","u":"Duchenne muscular dystrophy","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2019,"d":"2019-12-18","b":"Padcev","i":"enfortumab vedotin-ejfv","u":"Refractory bladder cancer","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2019,"d":"2019-12-20","b":"Caplyta","i":"lumateperone","u":"Schizophrenia","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-12-20","b":"Dayvigo","i":"lemborexant","u":"Insomnia","m":"저분자","g":"A","c":false},{"y":2019,"d":"2019-12-20","b":"Enhertu","i":"fam-trastuzumab deruxtecan-nxki","u":"Metastatic breast cancer","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2019,"d":"2019-12-20","b":"TissueBlue","i":"brilliant blue G","u":"Dye used in eye surgery","m":"진단·영상·기타","g":"A","c":false},{"y":2019,"d":"2019-12-23","b":"Ubrelvy","i":"ubrogepant","u":"Migraine","m":"저분자","g":"A","c":false},{"y":2020,"d":"2020-01-09","b":"Ayvakit","i":"avapritinib","u":"Unresectable or metastatic gastrointestinal stromal tumor","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-01-21","b":"Tepezza","i":"teprotumumab-trbw","u":"Thyroid eye disease","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-01-23","b":"Tazverik","i":"tazemetostat","u":"Metastatic or locally advanced epithelioid sarcoma","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-02-12","b":"Pizensy","i":"lactitol","u":"Chronic idiopathic constipation","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-02-21","b":"Nexletol","i":"bempedoic acid","u":"Hypercholesterolemia and cardiovascular disease","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-02-21","b":"Vyepti","i":"eptinezumab-jjmr","u":"Migraine preventive treatment","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-02-26","b":"Barhemsys","i":"amisulpride","u":"Post-operative nausea and vomiting prevention","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-02-27","b":"Nurtec ODT","i":"rimegepant","u":"Acute migraine treatment","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-03-02","b":"Sarclisa","i":"isatuximab-irfc","u":"Refractory multiple myeloma","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-03-06","b":"Isturisa","i":"osilodrostat","u":"Cushing's disease","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-03-25","b":"Zeposia","i":"ozanimod","u":"Relapsing forms of multiple sclerosis","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-04-10","b":"Koselugo","i":"selumetinib","u":"Neurofibromatosis type 1","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-04-17","b":"Pemazyre","i":"pemigatinib","u":"Advanced cholangiocarcinoma","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-04-17","b":"Tukysa","i":"tucatinib","u":"Advanced HER2-positive breast cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-04-22","b":"Trodelvy","i":"sacituzumab govitecan-hziy","u":"Metastatic triple-negative breast cancer","m":"항체약물접합체 (ADC)","g":"B","c":false},{"y":2020,"d":"2020-04-24","b":"Ongentys","i":"opicapone","u":"Parkinson's disease off episodes","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-05-06","b":"Tabrecta","i":"capmatinib","u":"Metastatic non-small cell lung cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-05-08","b":"Retevmo","i":"selpercatinib","u":"Metastatic NSCLC and thyroid cancers","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-05-15","b":"Qinlock","i":"ripretinib","u":"Advanced gastrointestinal stromal tumor","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-05-20","b":"Cerianna","i":"fluoroestradiol F 18","u":"Diagnostic imaging for breast cancer","m":"진단·영상·기타","g":"B","c":false},{"y":2020,"d":"2020-05-26","b":"Artesunate","i":"artesunate","u":"Severe malaria","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-05-28","b":"Tauvid","i":"flortaucipir F 18","u":"Alzheimer's disease diagnostic evaluation","m":"진단·영상·기타","g":"B","c":false},{"y":2020,"d":"2020-06-11","b":"Uplizna","i":"inebilizumab-cdon","u":"Neuromyelitis optica spectrum disorder","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-06-15","b":"Zepzelca","i":"lurbinectedin","u":"Metastatic small cell lung cancer","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-06-30","b":"Dojolvi","i":"triheptanoin","u":"Long-chain fatty acid oxidation disorders","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-07-02","b":"Byfavo","i":"remimazolam","u":"Procedural sedation","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-07-02","b":"Rukobia","i":"fostemsavir","u":"HIV-1 infection","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-07-07","b":"Inqovi","i":"cedazuridine/decitabine","u":"Myelodysplastic syndromes","m":"저분자","g":"B","c":true},{"y":2020,"d":"2020-07-24","b":"Xeglyze","i":"abametapir","u":"Head lice treatment","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-07-31","b":"Monjuvi","i":"tafasitamab-cxix","u":"Relapsed or refractory diffuse large B-cell lymphoma","m":"이중항체·T세포 인게이저","g":"B","c":false},{"y":2020,"d":"2020-08-05","b":"Blenrep","i":"belantamab mafodotin-blmf","u":"Relapsed or refractory multiple myeloma","m":"항체약물접합체 (ADC)","g":"B","c":false},{"y":2020,"d":"2020-08-06","b":"Lampit","i":"nifurtimox","u":"Chagas disease in pediatric patients","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-08-07","b":"Evrysdi","i":"risdiplam","u":"Spinal muscular atrophy","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-08-07","b":"Olinvyk","i":"oliceridine","u":"Acute moderate-to-severe pain management","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-08-12","b":"Viltepso","i":"viltolarsen","u":"Duchenne muscular dystrophy","m":"올리고뉴클레오타이드","g":"B","c":false},{"y":2020,"d":"2020-08-14","b":"Enspryng","i":"satralizumab-mwge","u":"Neuromyelitis optica spectrum disorder","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-08-26","b":"Winlevi","i":"clascoterone","u":"Acne vulgaris","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-08-28","b":"Sogroya","i":"somapacitan-beco","u":"Growth hormone deficiency","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-09-03","b":"Detectnet","i":"copper Cu 64 dotatate","u":"Diagnostic imaging for neuroendocrine tumors","m":"진단·영상·기타","g":"B","c":false},{"y":2020,"d":"2020-09-04","b":"Gavreto","i":"pralsetinib","u":"Non-small cell lung cancer","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-10-14","b":"Inmazeb","i":"atoltivimab/maftivimab/odesivimab-ebgn","u":"Ebola virus infection","m":"단클론항체","g":"B","c":true},{"y":2020,"d":"2020-10-22","b":"Veklury","i":"remdesivir","u":"COVID-19 treatment","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-11-20","b":"Zokinvy","i":"lonafarnib","u":"Premature aging genetic diseases","m":"키나제·표적 저분자","g":"B","c":false},{"y":2020,"d":"2020-11-23","b":"Oxlumo","i":"lumasiran","u":"Primary hyperoxaluria type 1","m":"올리고뉴클레오타이드","g":"B","c":false},{"y":2020,"d":"2020-11-25","b":"Danyelza","i":"naxitamab-gqgk","u":"High-risk refractory or relapsed neuroblastoma","m":"이중항체·T세포 인게이저","g":"B","c":false},{"y":2020,"d":"2020-11-25","b":"Imcivree","i":"setmelanotide","u":"Obesity from pro-opiomelanocortin deficiency","m":"펩타이드·단백질·효소","g":"B","c":false},{"y":2020,"d":"2020-12-01","b":"Ga 68 PSMA-11","i":"gallium Ga 68 PSMA-11","u":"Prostate cancer diagnostic imaging","m":"진단·영상·기타","g":"B","c":false},{"y":2020,"d":"2020-12-03","b":"Orladeyo","i":"berotralstat","u":"Hereditary angioedema attack prophylaxis","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-12-14","b":"Klisyri","i":"tirbanibulin","u":"Actinic keratosis of face or scalp","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-12-16","b":"Margenza","i":"margetuximab-cmkb","u":"Metastatic HER2-positive breast cancer","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-12-18","b":"Orgovyx","i":"relugolix","u":"Advanced prostate cancer","m":"저분자","g":"B","c":false},{"y":2020,"d":"2020-12-21","b":"Ebanga","i":"ansuvimab-zykl","u":"Ebola virus infection","m":"단클론항체","g":"B","c":false},{"y":2020,"d":"2020-12-23","b":"Gemtesa","i":"vibegron","u":"Overactive bladder","m":"저분자","g":"B","c":false},{"y":2021,"d":"2021-01-19","b":"Verquvo","i":"vericiguat","u":"Mitigate cardiovascular death and hospitalization risk in chronic heart failure","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-01-21","b":"Cabenuva","i":"cabotegravir and rilpivirine (co-packaged)","u":"HIV treatment","m":"저분자","g":"A","c":true},{"y":2021,"d":"2021-01-22","b":"Lupkynis","i":"voclosporin","u":"Lupus nephritis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-02-03","b":"Tepmetko","i":"tepotinib","u":"Non-small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-02-05","b":"Ukoniq","i":"umbralisib","u":"Marginal zone lymphoma and follicular lymphoma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-02-11","b":"Evkeeza","i":"evinacumab-dgnb","u":"Homozygous familial hypercholesterolemia","m":"단클론항체","g":"A","c":false},{"y":2021,"d":"2021-02-12","b":"Cosela","i":"trilaciclib","u":"Mitigate chemotherapy-induced myelosuppression in small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-02-25","b":"Amondys 45","i":"casimersen","u":"Duchenne muscular dystrophy","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2021,"d":"2021-02-26","b":"Nulibry","i":"fosdenopterin","u":"Reduce mortality risk in molybdenum cofactor deficiency Type A","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-02-26","b":"Pepaxto","i":"melphalan flufenamide","u":"Relapsed or refractory multiple myeloma","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-03-02","b":"Azstarys","i":"serdexmethylphenidate and dexmethylphenidate","u":"Attention deficit hyperactivity disorder","m":"저분자","g":"A","c":true},{"y":2021,"d":"2021-03-10","b":"Fotivda","i":"tivozanib","u":"Renal cell carcinoma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-03-18","b":"Ponvory","i":"ponesimod","u":"Relapsing forms of multiple sclerosis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-03-22","b":"Zegalogue","i":"dasiglucagon","u":"Severe hypoglycemia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-04-02","b":"Qelbree","i":"viloxazine","u":"Attention deficit hyperactivity disorder","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-04-15","b":"Nextstellis","i":"drospirenone and estetrol","u":"Prevent pregnancy","m":"저분자","g":"A","c":true},{"y":2021,"d":"2021-04-22","b":"Jemperli","i":"dostarlimab-gxly","u":"Endometrial cancer","m":"단클론항체","g":"A","c":false},{"y":2021,"d":"2021-04-23","b":"Zynlonta","i":"loncastuximab tesirine-lpyl","u":"Relapsed or refractory large B-cell lymphoma","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2021,"d":"2021-05-14","b":"Empaveli","i":"pegcetacoplan","u":"Paroxysmal nocturnal hemoglobinuria","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-05-21","b":"Rybrevant","i":"amivantamab-vmjw","u":"Non-small cell lung cancer subset","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2021,"d":"2021-05-26","b":"Pylarify","i":"piflufolastat F 18","u":"Identify PSMA-positive lesions in prostate cancer","m":"진단·영상·기타","g":"A","c":false},{"y":2021,"d":"2021-05-28","b":"Lumakras","i":"sotorasib","u":"Non-small cell lung cancer","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-05-28","b":"Lybalvi","i":"olanzapine and samidorphan","u":"Schizophrenia and bipolar I disorder","m":"저분자","g":"A","c":true},{"y":2021,"d":"2021-05-28","b":"Truseltiq","i":"infigratinib","u":"Cholangiocarcinoma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-06-01","b":"Brexafemme","i":"ibrexafungerp","u":"Vulvovaginal candidiasis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-06-07","b":"Aduhelm","i":"aducanumab-avwa","u":"Alzheimer's disease","m":"단클론항체","g":"A","c":false},{"y":2021,"d":"2021-06-30","b":"Rylaze","i":"asparaginase erwinia chrysanthemi (recombinant)-rywn","u":"Acute lymphoblastic leukemia and lymphoblastic lymphoma","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-07-09","b":"Kerendia","i":"finerenone","u":"Kidney and heart complications in type 2 diabetes-related chronic kidney disease","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-07-16","b":"Fexinidazole","i":"fexinidazole","u":"Human African trypanosomiasis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-07-16","b":"Rezurock","i":"belumosudil","u":"Chronic graft-versus-host disease","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-07-20","b":"Bylvay","i":"odevixibat","u":"Pruritus in progressive familial intrahepatic cholestasis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-07-30","b":"Saphnelo","i":"anifrolumab-fnia","u":"Moderate-to-severe systemic lupus erythematosus","m":"단클론항체","g":"A","c":false},{"y":2021,"d":"2021-08-06","b":"Nexviazyme","i":"avalglucosidase alfa-ngpt","u":"Late-onset Pompe disease","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-08-13","b":"Welireg","i":"belzutifan","u":"Von Hippel-Lindau disease","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-08-23","b":"Korsuva","i":"difelikefalin","u":"Moderate-to-severe pruritus with chronic kidney disease","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-08-25","b":"Skytrofa","i":"lonapegsomatropin-tcgd","u":"Short stature due to inadequate growth hormone secretion","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-09-15","b":"Exkivity","i":"mobocertinib","u":"Non-small cell lung cancer with EGFR exon 20 insertion mutations","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-09-20","b":"Tivdak","i":"tisotumab vedotin-tftv","u":"Recurrent or metastatic cervical cancer","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2021,"d":"2021-09-28","b":"Qulipta","i":"atogepant","u":"Prevent episodic migraines","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-09-29","b":"Livmarli","i":"maralixibat","u":"Cholestatic pruritus associated with Alagille syndrome","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-10-07","b":"Tavneos","i":"avacopan","u":"Severe active ANCA-associated vasculitis","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-10-29","b":"Scemblix","i":"asciminib","u":"Philadelphia chromosome-positive chronic myeloid leukemia","m":"키나제·표적 저분자","g":"A","c":false},{"y":2021,"d":"2021-11-12","b":"Besremi","i":"ropeginterferon alfa-2b-njft","u":"Polycythemia vera","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-11-19","b":"Voxzogo","i":"vosoritide","u":"Improve growth in children with achondroplasia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-11-23","b":"Livtencity","i":"maribavir","u":"Post-transplant cytomegalovirus infection resistant to other drugs","m":"저분자","g":"A","c":false},{"y":2021,"d":"2021-11-29","b":"Cytalux","i":"pafolacianine","u":"Identify ovarian cancer lesions","m":"진단·영상·기타","g":"A","c":false},{"y":2021,"d":"2021-12-17","b":"Tezspire","i":"tezepelumab-ekko","u":"Severe asthma as add-on maintenance therapy","m":"단클론항체","g":"A","c":false},{"y":2021,"d":"2021-12-17","b":"Vyvgart","i":"efgartigimod alfa-fcab","u":"Generalized myasthenia gravis","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2021,"d":"2021-12-22","b":"Leqvio","i":"inclisiran","u":"Heterozygous familial hypercholesterolemia or atherosclerotic cardiovascular disease","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2021,"d":"2021-12-27","b":"Adbry","i":"tralokinumab-ldrm","u":"Moderate-to-severe atopic dermatitis","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-01-07","b":"Quviviq","i":"daridorexant","u":"Insomnia","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-01-14","b":"Cibinqo","i":"abrocitinib","u":"Refractory moderate-to-severe atopic dermatitis","m":"키나제·표적 저분자","g":"A","c":false},{"y":2022,"d":"2022-01-25","b":"Kimmtrak","i":"tebentafusp-tebn","u":"Unresectable or metastatic uveal melanoma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2022,"d":"2022-01-28","b":"Vabysmo","i":"faricimab-svoa","u":"Neovascular age-related macular degeneration and diabetic macular edema","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2022,"d":"2022-02-04","b":"Enjaymo","i":"sutimlimab-jome","u":"Decrease need for red blood cell transfusion in cold agglutinin disease","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-02-17","b":"Pyrukynd","i":"mitapivat","u":"Hemolytic anemia in pyruvate kinase deficiency","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-02-28","b":"Vonjo","i":"pacritinib","u":"Intermediate or high-risk myelofibrosis in adults with low platelets","m":"키나제·표적 저분자","g":"A","c":false},{"y":2022,"d":"2022-03-18","b":"Opdualag","i":"nivolumab and relatlimab-rmbw","u":"Unresectable or metastatic melanoma","m":"단클론항체","g":"A","c":true},{"y":2022,"d":"2022-03-18","b":"Ztalmy","i":"ganaxolone","u":"Seizures in CDKL5 deficiency disorder","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-03-23","b":"Pluvicto","i":"lutetium (177Lu) vipivotide tetraxetan","u":"PSMA-positive metastatic castration-resistant prostate cancer","m":"진단·영상·기타","g":"A","c":false},{"y":2022,"d":"2022-04-26","b":"Vivjoa","i":"oteseconazole","u":"Reduce incidence of recurrent vulvovaginal candidiasis","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-04-28","b":"Camzyos","i":"mavacamten","u":"Obstructive hypertrophic cardiomyopathy","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-05-03","b":"Voquezna","i":"vonoprazan, amoxicillin, and clarithromycin","u":"Helicobacter pylori infection","m":"저분자","g":"A","c":true},{"y":2022,"d":"2022-05-13","b":"Mounjaro","i":"tirzepatide","u":"Improve blood sugar control in type 2 diabetes","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2022,"d":"2022-05-23","b":"Vtama","i":"tapinarof","u":"Plaque psoriasis","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-06-13","b":"Amvuttra","i":"vutrisiran","u":"Polyneuropathy of hereditary transthyretin-mediated amyloidosis","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2022,"d":"2022-08-31","b":"Xenpozyme","i":"olipudase alfa","u":"Acid sphingomyelinase deficiency","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2022,"d":"2022-09-01","b":"Spevigo","i":"spesolimab-sbzo","u":"Generalized pustular psoriasis flares","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-09-07","b":"Daxxify","i":"daxibotulinumtoxinA-lanm","u":"Moderate-to-severe glabellar lines","m":"진단·영상·기타","g":"A","c":false},{"y":2022,"d":"2022-09-09","b":"Rolvedon","i":"eflapegrastim","u":"Decrease incidence of infection in patients receiving myelosuppressive chemotherapy","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2022,"d":"2022-09-09","b":"Sotyktu","i":"deucravacitinib","u":"Moderate-to-severe plaque psoriasis","m":"키나제·표적 저분자","g":"A","c":false},{"y":2022,"d":"2022-09-14","b":"Terlivaz","i":"terlipressin","u":"Improve kidney function in adults with hepatorenal syndrome","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2022,"d":"2022-09-21","b":"Elucirem","i":"gadopiclenol","u":"Detect and visualize lesions with abnormal vascularity with MRI","m":"진단·영상·기타","g":"A","c":false},{"y":2022,"d":"2022-09-22","b":"Omlonti","i":"omidenepag isopropyl","u":"Reduce elevated intraocular pressure in open-angle glaucoma","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-09-29","b":"Relyvrio","i":"sodium phenylbutyrate/taurursodiol","u":"Amyotrophic lateral sclerosis","m":"저분자","g":"A","c":true},{"y":2022,"d":"2022-09-30","b":"Lytgobi","i":"futibatinib","u":"Intrahepatic cholangiocarcinoma with FGFR2 fusions","m":"키나제·표적 저분자","g":"A","c":false},{"y":2022,"d":"2022-10-21","b":"Imjudo","i":"tremelimumab","u":"Unresectable hepatocellular carcinoma","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-10-25","b":"Tecvayli","i":"teclistamab-cqyv","u":"Relapsed or refractory multiple myeloma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2022,"d":"2022-11-14","b":"Elahere","i":"mirvetuximab soravtansine-gynx","u":"Platinum-resistant recurrent ovarian cancer","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2022,"d":"2022-11-18","b":"Tzield","i":"teplizumab-mzwv","u":"Delay the onset of stage 3 type 1 diabetes","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-12-01","b":"Rezlidhia","i":"olutasidenib","u":"Relapsed or refractory AML with susceptible IDH1 mutation","m":"키나제·표적 저분자","g":"A","c":false},{"y":2022,"d":"2022-12-12","b":"Krazati","i":"adagrasib","u":"KRAS G12C-mutated locally advanced or metastatic non-small cell lung cancer","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-12-22","b":"Lunsumio","i":"mosunetuzumab-axgb","u":"Relapsed or refractory follicular lymphoma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2022,"d":"2022-12-22","b":"Sunlenca","i":"lenacapavir","u":"Multidrug-resistant HIV-1 infection in heavily treatment-experienced adults","m":"저분자","g":"A","c":false},{"y":2022,"d":"2022-12-23","b":"Xenoview","i":"hyperpolarized Xe-129","u":"Evaluate pulmonary function and imaging","m":"진단·영상·기타","g":"A","c":false},{"y":2022,"d":"2022-12-28","b":"Briumvi","i":"ublituximab-xiiy","u":"Relapsing forms of multiple sclerosis","m":"단클론항체","g":"A","c":false},{"y":2022,"d":"2022-12-28","b":"NexoBrid","i":"anacaulase-bcdb","u":"Remove eschar in adults with deep partial or full thickness thermal burns","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-01-06","b":"Leqembi","i":"lecanemab-irmb","u":"Alzheimer's disease","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-01-20","b":"Brenzavvy","i":"bexagliflozin","u":"Improve glycemic control in adults with type 2 diabetes","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-01-27","b":"Jaypirca","i":"pirtobrutinib","u":"Relapsed or refractory mantle cell lymphoma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-01-27","b":"Orserdu","i":"elacestrant","u":"ER-positive HER2-negative ESR1-mutated advanced or metastatic breast cancer","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-02-01","b":"Jesduvroq","i":"daprodustat","u":"Anemia caused by chronic kidney disease in adults on dialysis","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-02-16","b":"Lamzede","i":"velmanase alfa-tycv","u":"Non-CNS manifestations of alpha-mannosidosis","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-02-17","b":"Filspari","i":"sparsentan","u":"Reduce proteinuria in primary IgA nephropathy","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-02-28","b":"Skyclarys","i":"omaveloxolone","u":"Friedreich's ataxia","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-03-09","b":"Zavzpret","i":"zavegepant","u":"Acute migraine treatment","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-03-10","b":"Daybue","i":"trofinetide","u":"Rett syndrome","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-03-22","b":"Rezzayo","i":"rezafungin","u":"Candidemia and invasive candidiasis","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-03-22","b":"Zynyz","i":"retifanlimab-dlwr","u":"Metastatic or recurrent locally advanced Merkel cell carcinoma","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-03-24","b":"Joenja","i":"leniolisib","u":"Activated phosphoinositide 3-kinase delta syndrome","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-04-25","b":"Qalsody","i":"tofersen","u":"Amyotrophic lateral sclerosis with SOD1 gene mutation","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2023,"d":"2023-05-09","b":"Elfabrio","i":"pegunigalsidase alfa-iwxj","u":"Confirmed Fabry disease","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-05-12","b":"Veozah","i":"fezolinetant","u":"Moderate to severe vasomotor symptoms from menopause","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-05-18","b":"Miebo","i":"perfluorhexyloctane","u":"Signs and symptoms of dry eye disease","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-05-19","b":"Epkinly","i":"epcoritamab-bysp","u":"Relapsed or refractory diffuse large B-cell lymphoma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2023,"d":"2023-05-23","b":"Xacduro","i":"sulbactam, durlobactam","u":"Hospital-acquired and ventilator-associated bacterial pneumonia","m":"저분자","g":"A","c":true},{"y":2023,"d":"2023-05-25","b":"Paxlovid","i":"nirmatrelvir, ritonavir","u":"Mild-to-moderate COVID-19 in adults at high risk of progression","m":"저분자","g":"A","c":true},{"y":2023,"d":"2023-05-25","b":"Posluma","i":"flotufolastat F 18","u":"PET imaging in certain patients with prostate cancer","m":"진단·영상·기타","g":"A","c":false},{"y":2023,"d":"2023-05-26","b":"Inpefa","i":"sotagliflozin","u":"Heart failure","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-06-15","b":"Columvi","i":"glofitamab-gxbm","u":"Diffuse large B-cell lymphoma after two or more lines of systemic therapy","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2023,"d":"2023-06-23","b":"Litfulo","i":"ritlecitinib","u":"Severe alopecia areata","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-06-26","b":"Rystiggo","i":"rozanolixizumab-noli","u":"Generalized myasthenia gravis","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-06-27","b":"Ngenla","i":"somatrogon-ghla","u":"Growth failure due to inadequate growth hormone secretion","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-07-17","b":"Beyfortus","i":"nirsevimab-alip","u":"Prevent respiratory syncytial virus lower respiratory tract disease","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-07-20","b":"Vanflyta","i":"quizartinib","u":"Newly diagnosed acute myeloid leukemia meeting certain criteria","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-07-25","b":"Xdemvy","i":"lotilaner","u":"Demodex blepharitis","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-08-04","b":"Izervay","i":"avacincaptad pegol","u":"Geographic atrophy secondary to age-related macular degeneration","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2023,"d":"2023-08-04","b":"Zurzuvae","i":"zuranolone","u":"Postpartum depression","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-08-09","b":"Talvey","i":"talquetamab-tgvs","u":"Relapsed or refractory multiple myeloma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2023,"d":"2023-08-14","b":"Elrexfio","i":"elranatamab-bcmm","u":"Relapsed or refractory multiple myeloma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2023,"d":"2023-08-16","b":"Sohonos","i":"palovarotene","u":"Reduce new heterotopic ossification in fibrodysplasia ossificans progressiva","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-08-18","b":"Veopoz","i":"pozelimab-bbfg","u":"CD55-deficient protein-losing enteropathy (CHAPLE disease)","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-09-08","b":"Aphexda","i":"motixafortide","u":"Mobilize hematopoietic stem cells for autologous transplantation in multiple myeloma","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-09-15","b":"Ojjaara","i":"momelotinib","u":"Intermediate or high-risk myelofibrosis in adults with anemia","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-09-22","b":"Exxua","i":"gepirone","u":"Major depressive disorder","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-09-28","b":"Pombiliti","i":"cipaglucosidase alfa-atga","u":"Late-onset Pompe disease","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-09-29","b":"Rivfloza","i":"nedosiran","u":"Lower urinary oxalate levels in primary hyperoxaluria type 1","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2023,"d":"2023-10-12","b":"Velsipity","i":"etrasimod","u":"Moderately to severely active ulcerative colitis in adults","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-10-17","b":"Bimzelx","i":"bimekizumab","u":"Moderate to severe plaque psoriasis in adults","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-10-17","b":"Zilbrysq","i":"zilucoplan","u":"Generalized myasthenia gravis","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-10-26","b":"Agamree","i":"vamorolone","u":"Duchenne muscular dystrophy","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-10-26","b":"Omvoh","i":"mirikizumab-mrkz","u":"Ulcerative colitis","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-10-27","b":"Loqtorzi","i":"toripalimab-tpzi","u":"Recurrent or metastatic nasopharyngeal carcinoma","m":"단클론항체","g":"A","c":false},{"y":2023,"d":"2023-11-08","b":"Fruzaqla","i":"fruquintinib","u":"Refractory metastatic colorectal cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-11-15","b":"Augtyro","i":"repotrectinib","u":"ROS1-positive non-small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-11-15","b":"Defencath","i":"taurolidine, heparin","u":"Reduce catheter-related bloodstream infections in hemodialysis patients","m":"저분자","g":"A","c":true},{"y":2023,"d":"2023-11-16","b":"Ryzneuta","i":"efbemalenograstim alfa-vuxw","u":"Neutropenia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2023,"d":"2023-11-16","b":"Truqap","i":"capivasertib","u":"Breast cancer meeting certain disease criteria","m":"키나제·표적 저분자","g":"A","c":false},{"y":2023,"d":"2023-11-27","b":"Ogsiveo","i":"nirogacestat","u":"Progressing desmoid tumors requiring systemic treatment","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-12-05","b":"Fabhalta","i":"iptacopan","u":"Paroxysmal nocturnal hemoglobinuria","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-12-18","b":"Filsuvez","i":"birch triterpenes","u":"Wounds associated with dystrophic and junctional epidermolysis bullosa","m":"저분자","g":"A","c":false},{"y":2023,"d":"2023-12-21","b":"Wainua","i":"eplontersen","u":"Polyneuropathy of hereditary transthyretin-mediated amyloidosis","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2024,"d":"2024-01-05","b":"Zelsuvmi","i":"berdazimer","u":"Molluscum contagiosum","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-02-22","b":"Exblifep","i":"cefepime, enmetazobactam","u":"Complicated urinary tract infections","m":"저분자","g":"A","c":true},{"y":2024,"d":"2024-02-29","b":"Letybo","i":"letibotulinumtoxinA-wlbg","u":"Temporary improvement of moderate-to-severe glabellar lines","m":"진단·영상·기타","g":"A","c":false},{"y":2024,"d":"2024-03-13","b":"Tevimbra","i":"tislelizumab-jsgr","u":"Unresectable or metastatic esophageal squamous cell carcinoma","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-03-14","b":"Rezdiffra","i":"resmetirom","u":"Noncirrhotic non-alcoholic steatohepatitis with liver fibrosis","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-03-19","b":"Tryvio","i":"aprocitentan","u":"Hypertension","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-03-21","b":"Duvyzat","i":"givinostat","u":"Duchenne muscular dystrophy in individuals 6 years and older","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-03-26","b":"Winrevair","i":"sotatercept-csrk","u":"Pulmonary arterial hypertension","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2024,"d":"2024-03-27","b":"Vafseo","i":"vadadustat","u":"Anemia from chronic kidney disease","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-03-29","b":"Voydeya","i":"danicopan","u":"Extravascular hemolysis with paroxysmal nocturnal hemoglobinuria","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-04-03","b":"Zevtera","i":"ceftobiprole medocaril sodium","u":"Bloodstream infections, skin infections, community-acquired pneumonia","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-04-17","b":"Lumisight","i":"pegulicianine","u":"Optical imaging agent for detection of cancerous tissue","m":"진단·영상·기타","g":"A","c":false},{"y":2024,"d":"2024-04-22","b":"Anktiva","i":"nogapendekin alfa inbakicept-pmln","u":"Bladder cancer","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2024,"d":"2024-04-23","b":"Ojemda","i":"tovorafenib","u":"Relapsed or refractory pediatric low-grade glioma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-04-26","b":"Xolremdi","i":"mavorixafor","u":"WHIM syndrome","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-05-16","b":"Imdelltra","i":"tarlatamab-dlle","u":"Extensive stage small cell lung cancer","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2024,"d":"2024-06-06","b":"Rytelo","i":"imetelstat","u":"Low- to intermediate-1 risk myelodysplastic syndromes","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2024,"d":"2024-06-10","b":"Iqirvo","i":"elafibranor","u":"Primary biliary cholangitis with ursodeoxycholic acid","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-06-18","b":"Sofdra","i":"sofpironium","u":"Primary axillary hyperhidrosis","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-06-20","b":"Piasky","i":"crovalimab-akkz","u":"Paroxysmal nocturnal hemoglobinuria","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-06-26","b":"Ohtuvayre","i":"ensifentrine","u":"Chronic obstructive pulmonary disease","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-07-02","b":"Kisunla","i":"donanemab-azbt","u":"Alzheimer's disease","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-07-25","b":"Leqselvi","i":"deuruxolitinib","u":"Severe alopecia areata","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-08-06","b":"Voranigo","i":"vorasidenib","u":"Grade 2 astrocytoma or oligodendroglioma","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-08-09","b":"Yorvipath","i":"palopegteriparatide","u":"Hypoparathyroidism","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2024,"d":"2024-08-12","b":"Nemluvio","i":"nemolizumab-ilto","u":"Prurigo nodularis","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-08-14","b":"Livdelzi","i":"seladelpar","u":"Primary biliary cholangitis","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-08-14","b":"Niktimvo","i":"axatilimab-csfr","u":"Chronic graft-versus-host disease","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-08-19","b":"Lazcluze","i":"lazertinib","u":"Non-small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-09-13","b":"Ebglyss","i":"lebrikizumab-lbkz","u":"Moderate-to-severe atopic dermatitis","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-09-20","b":"Miplyffa","i":"arimoclomol","u":"Niemann-Pick disease type C","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-09-24","b":"Aqneursa","i":"levacetylleucine","u":"Niemann-Pick disease type C","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-09-26","b":"Cobenfy","i":"xanomeline, trospium chloride","u":"Schizophrenia","m":"저분자","g":"A","c":true},{"y":2024,"d":"2024-09-27","b":"Flyrcado","i":"flurpiridaz F 18","u":"Radioactive diagnostic drug to evaluate myocardial ischemia","m":"진단·영상·기타","g":"A","c":false},{"y":2024,"d":"2024-10-10","b":"Itovebi","i":"inavolisib","u":"Locally advanced or metastatic breast cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-10-11","b":"Hympavzi","i":"marstacimab-hncq","u":"Prevention or reduction of bleeding episodes in hemophilia A or B","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-10-18","b":"Vyloy","i":"zolbetuximab-clzb","u":"Gastric or gastroesophageal junction adenocarcinoma","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-10-25","b":"Orlynvah","i":"sulopenem etzadroxil, probenecid","u":"Uncomplicated urinary tract infections","m":"저분자","g":"A","c":true},{"y":2024,"d":"2024-11-15","b":"Revuforj","i":"revumenib","u":"Relapsed or refractory acute leukemia","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-11-20","b":"Ziihera","i":"zanidatamab-hrii","u":"Unresectable or metastatic HER2-positive biliary tract cancer","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2024,"d":"2024-11-22","b":"Attruby","i":"acoramidis","u":"Cardiomyopathy from transthyretin-mediated amyloidosis","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-11-22","b":"Rapiblyk","i":"landiolol","u":"Supraventricular tachycardia","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-11-27","b":"Iomervu","i":"iomeprol","u":"Radiographic contrast agent","m":"진단·영상·기타","g":"A","c":false},{"y":2024,"d":"2024-12-04","b":"Bizengri","i":"zenocutuzumab-zbco","u":"Non-small cell lung cancer and pancreatic adenocarcinoma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2024,"d":"2024-12-13","b":"Crenessity","i":"crinecerfont","u":"Classic congenital adrenal hyperplasia","m":"저분자","g":"A","c":false},{"y":2024,"d":"2024-12-13","b":"Unloxcyt","i":"cosibelimab-ipdl","u":"Cutaneous squamous cell carcinoma","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-12-18","b":"Ensacove","i":"ensartinib","u":"Non-small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2024,"d":"2024-12-19","b":"Tryngolza","i":"olezarsen","u":"Familial chylomicronemia syndrome","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2024,"d":"2024-12-20","b":"Alhemo","i":"concizumab-mtci","u":"Routine prophylaxis to prevent bleeding episodes in hemophilia A and B","m":"단클론항체","g":"A","c":false},{"y":2024,"d":"2024-12-20","b":"Alyftrek","i":"vanzacaftor, tezacaftor, deutivacaftor","u":"Cystic fibrosis in patients 6 years and older","m":"저분자","g":"A","c":true},{"y":2025,"d":"2025-01-17","b":"Datroway","i":"datopotamab deruxtecan-dlnk","u":"Unresectable or metastatic HR-positive HER2-negative breast cancer","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2025,"d":"2025-01-21","b":"Grafapex","i":"treosulfan","u":"Preparative regimen for allogeneic hematopoietic stem cell transplantation","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-01-30","b":"Journavx","i":"suzetrigine","u":"Moderate to severe acute pain","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-02-11","b":"Gomekli","i":"mirdametinib","u":"Neurofibromatosis type 1 with symptomatic plexiform neurofibromas","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-02-14","b":"Romvimza","i":"vimseltinib","u":"Symptomatic tenosynovial giant cell tumor","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-03-25","b":"Blujepa","i":"gepotidacin","u":"Uncomplicated urinary tract infections","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-03-28","b":"Qfitlia","i":"fitusiran","u":"Prevent or reduce frequency of bleeding episodes in hemophilia A or B","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2025,"d":"2025-04-02","b":"Vanrafia","i":"atrasentan","u":"Reduce proteinuria in primary IgA nephropathy","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-04-23","b":"Anniko","i":"penpulimab-kcqx","u":"Recurrent or metastatic non-keratinizing nasopharyngeal carcinoma","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-04-29","b":"Imaavy","i":"nipocalimab-aahu","u":"Generalized myasthenia gravis","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-05-08","b":"Avmapki Fakzynja Co-Pack","i":"avutometinib and defactinib","u":"KRAS-mutated recurrent low-grade serous ovarian cancer","m":"키나제·표적 저분자","g":"A","c":true},{"y":2025,"d":"2025-05-14","b":"Emrelis","i":"telisotuzumab vedotin-tllv","u":"Non-squamous non-small cell lung cancer with high c-Met overexpression","m":"항체약물접합체 (ADC)","g":"A","c":false},{"y":2025,"d":"2025-05-28","b":"Tryptyr","i":"acoltremon","u":"Signs and symptoms of dry eye disease","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-06-09","b":"Enflonsia","i":"clesrovimab-cfor","u":"Prevent RSV lower respiratory tract disease in neonates and infants","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-06-11","b":"Ibtrozi","i":"taletrectinib","u":"Locally advanced or metastatic ROS1-positive non-small cell lung cancer","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-06-16","b":"Andembry","i":"garadacimab-gxii","u":"Prevent attacks of hereditary angioedema","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-07-02","b":"Lynozyfic","i":"linvoseltamab-gcpt","u":"Relapsed or refractory multiple myeloma","m":"이중항체·T세포 인게이저","g":"A","c":false},{"y":2025,"d":"2025-07-02","b":"Zegfrovy","i":"sunvozertinib","u":"Non-small cell lung cancer with EGFR exon 20 insertion mutations","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-07-03","b":"Ekterly","i":"sebetralstat","u":"Acute attacks of hereditary angioedema","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-07-23","b":"Anzupgo","i":"delgocitinib","u":"Moderate-to-severe chronic hand eczema","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-07-28","b":"Sephience","i":"sepiapterin","u":"Hyperphenylalaninemia in sepiapterin-responsive phenylketonuria","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-07-31","b":"Vizz","i":"aceclidine","u":"Presbyopia","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-08-06","b":"Modeyso","i":"dordaviprone","u":"Diffuse midline glioma with H3 K27M mutation","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-08-08","b":"Hernexeos","i":"zongertinib","u":"Unresectable or metastatic non-squamous NSCLC with HER2 mutations","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-08-12","b":"Brinsupri","i":"brensocatib","u":"Non-cystic fibrosis bronchiectasis","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-08-21","b":"Dawnzera","i":"donidalorsen","u":"Prevent attacks of hereditary angioedema","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2025,"d":"2025-08-29","b":"Wayrilz","i":"rilzabrutinib","u":"Persistent or chronic immune thrombocytopenia","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-09-19","b":"Forzinity","i":"elamipretide","u":"Improve muscle strength in patients with Barth syndrome","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2025,"d":"2025-09-19","b":"Keytruda Qlex","i":"pembrolizumab and berahyaluronidase alfa-pmph","u":"Solid tumor indications approved for intravenous pembrolizumab","m":"단클론항체","g":"A","c":true},{"y":2025,"d":"2025-09-25","b":"Inluriyo","i":"imlunestrant","u":"ER-positive HER2-negative ESR1-mutated advanced or metastatic breast cancer","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-09-25","b":"Palsonify","i":"paltusotine","u":"Acromegaly in adults","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-09-30","b":"Rhapsido","i":"remibrutinib","u":"Chronic spontaneous urticaria in adults","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-10-07","b":"Jascayd","i":"nerandomilast","u":"Idiopathic pulmonary fibrosis","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-10-24","b":"Lynkuet","i":"elinzanetant","u":"Moderate-to-severe vasomotor symptoms due to menopause","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-11-03","b":"Kygevvi","i":"doxecitine and doxribtimine","u":"Thymidine kinase 2 deficiency","m":"저분자","g":"A","c":true},{"y":2025,"d":"2025-11-13","b":"Komzifti","i":"ziftomenib","u":"Relapsed or refractory acute myeloid leukemia with NPM1 mutation","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-11-18","b":"Redemplo","i":"plozasiran","u":"Reduce triglycerides in familial chylomicronemia syndrome","m":"올리고뉴클레오타이드","g":"A","c":false},{"y":2025,"d":"2025-11-19","b":"Hyrnuo","i":"sevabertinib","u":"Locally advanced or metastatic non-squamous NSCLC with HER2 mutations","m":"키나제·표적 저분자","g":"A","c":false},{"y":2025,"d":"2025-11-25","b":"Voyxact","i":"sibeprenlimab-szsi","u":"Reduce proteinuria in primary IgA nephropathy","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-12-12","b":"Cardamyst","i":"etripamil","u":"Episodes of paroxysmal supraventricular tachycardia","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-12-12","b":"Lerochol","i":"lerodalcibep-liga","u":"Reduce LDL cholesterol in adults with hypercholesterolemia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2025,"d":"2025-12-12","b":"Nuzolvence","i":"zoliflodacin","u":"Uncomplicated urogenital gonorrhea","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-12-16","b":"Exdensur","i":"depemokimab-ulaa","u":"Severe asthma with eosinophilic phenotype as add-on maintenance therapy","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-12-19","b":"Myqorzo","i":"aficamten","u":"Symptomatic obstructive hypertrophic cardiomyopathy","m":"저분자","g":"A","c":false},{"y":2025,"d":"2025-12-23","b":"Yartemlea","i":"narsoplimab-wuug","u":"Hematopoietic stem cell transplant-associated thrombotic microangiopathy","m":"단클론항체","g":"A","c":false},{"y":2025,"d":"2025-12-30","b":"Nereus","i":"tradipitant","u":"Vomiting associated with motion","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-01-12","b":"Zycubo","i":"copper histidinate","u":"Menkes disease","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-02-12","b":"Adquey","i":"difamilast","u":"Mild to moderate atopic dermatitis","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-02-20","b":"Bysanti","i":"milsaperidone","u":"Schizophrenia and manic or mixed episodes of bipolar I disorder","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-02-23","b":"Loargys","i":"pegzilarginase-nbln","u":"Hyperarginemia in Arginase 1 Deficiency","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-02-27","b":"Yuviwel","i":"navepegritide","u":"Increase linear growth in pediatric patients with achondroplasia","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-03-17","b":"Icotyde","i":"icotrokinra","u":"Moderate-to-severe plaque psoriasis in patients 12 years and older","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-03-17","b":"Lynavoy","i":"linerixibat","u":"Cholestatic pruritus associated with primary biliary cholangitis","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-03-24","b":"Avlayah","i":"tividenofusp alfa-eknm","u":"Hunter syndrome (Mucopolysaccharidosis type II)","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-03-25","b":"Lifyorli","i":"relacorilant","u":"Platinum-resistant epithelial ovarian, fallopian tube, or primary peritoneal cancer","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-03-26","b":"Awiqli","i":"insulin icodec-abae","u":"Improve glycemic control in adults with type 2 diabetes","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-04-01","b":"Foundayo","i":"orforglipron","u":"Reduce excess body weight and maintain weight reduction in obesity","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-04-20","b":"Idvynso","i":"doravirine and islatravir","u":"HIV-1 infection as a complete regimen in virologically-suppressed adults","m":"저분자","g":"A","c":true},{"y":2026,"d":"2026-05-01","b":"Veppanu","i":"vepdegestrant","u":"ER-positive HER2-negative ESR1-mutated advanced or metastatic breast cancer","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-05-13","b":"Beqalzi","i":"sonrotoclax","u":"Relapsed or refractory mantle cell lymphoma","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-05-15","b":"Baxfendy","i":"baxdrostat","u":"Hypertension in combination with other antihypertensive drugs","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-05-22","b":"Hepcludex","i":"bulevirtide-gmod","u":"Chronic hepatitis delta virus infection in adults","m":"펩타이드·단백질·효소","g":"A","c":false},{"y":2026,"d":"2026-05-27","b":"Decnupaz","i":"pivekimab sunirine-pvzy","u":"Blastic plasmacytoid dendritic cell neoplasm","m":"단클론항체","g":"A","c":false},{"y":2026,"d":"2026-05-29","b":"Cypsedo","i":"cipepofol","u":"Induce general anesthesia in adults undergoing surgery","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-05-29","b":"Xocova","i":"ensitrelvir","u":"Post-exposure prophylaxis of COVID-19","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-05-29","b":"Zaynich","i":"cefepime and zidebactam","u":"Complicated urinary tract infections including pyelonephritis","m":"저분자","g":"A","c":true},{"y":2026,"d":"2026-06-12","b":"Ambelvist","i":"gadoquatrane","u":"Detect and visualize lesions with abnormal vascularity with MRI","m":"진단·영상·기타","g":"A","c":false},{"y":2026,"d":"2026-06-17","b":"Utebzi","i":"tebipenem pivoxil","u":"Complicated urinary tract infections including pyelonephritis","m":"저분자","g":"A","c":false},{"y":2026,"d":"2026-06-26","b":"Lumvoa","i":"veligrotug-vvze","u":"Thyroid eye disease","m":"단클론항체","g":"A","c":false},{"y":2026,"d":"2026-07-07","b":"Trutakna","i":"atacicept-vymj","u":"Reduce proteinuria in adults with primary IgA nephropathy","m":"펩타이드·단백질·효소","g":"A","c":false}],"stats":{"total":603,"detailFrom":2013,"detailTo":2026,"spanFrom":1985,"spanTo":2026,"partialYear":2026,"partialUntil":"2026-07-07","undated":41,"combo":44,"peakYear":2018,"peakN":59,"unclassified":0}};
+</script>
+<script>
+/* =============================================================
+   FDA 신약 승인 대시보드
+   레이아웃은 SVG로 직접 그린다. 차트 라이브러리를 쓰지 않는 이유는
+   (1) 외부 요청 없이 index.html 한 장으로 끝나고, (2) "데이터 없음 슬롯",
+   "부분 연도 해칭", "집계기준이 다른 두 구간" 같은 이 데이터 고유의 표시
+   규칙을 라이브러리 옵션에 끼워 맞추지 않고 그대로 구현할 수 있기 때문이다.
+   ============================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n);
+  for (const k in a) e.setAttribute(k, a[k]); return e; };
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SERIES = () => [1,2,3,4,5,6,7,8].map(i => css(`--c${i}`));
+const modColor = (m) => SERIES()[D.modOrder.indexOf(m)] ?? css("--ink-3");
+const fmt = (n) => n === null || n === undefined ? "—" : n.toLocaleString("ko-KR");
+const hidden = new Set();
+let modMode = "count";
+
+/* ---------- 헤더 / KPI ---------- */
+const S = D.stats;
+$("#stamp").innerHTML =
+  `<span>수집 기준일 <b>${D.generated}</b></span>` +
+  `<span>커버 기간 <b>${S.spanFrom}–${S.spanTo}</b></span>` +
+  `<span>제품 단위 상세 <b>${S.detailFrom}–${S.detailTo}</b></span>` +
+  `<span>총 <b>${fmt(S.total)}</b>건</span>`;
+
+const kpi = (lab, val, sub, k) =>
+  `<div class="kpi" style="--k:${k}"><div class="lab">${lab}</div>` +
+  `<div class="val">${val}</div><div class="sub">${sub}</div></div>`;
+const okYears = D.years.filter(v => v.state === "ok");
+const recent5 = okYears.slice(-5);
+const avg5 = Math.round(recent5.reduce((a, v) => a + v.n, 0) / recent5.length);
+$("#kpis").innerHTML =
+  kpi("제품 단위 승인", fmt(S.total) + "건",
+      `${S.detailFrom}–${S.detailTo} · ${D.modOrder.length}개 모달리티로 분류`, css("--c1")) +
+  kpi("최다 승인 연도", S.peakYear,
+      `${S.peakN}건 · 상세 확보 구간 기준`, css("--c3")) +
+  kpi("최근 5개 연도 평균", avg5 + "건",
+      `${recent5[0].y}–${recent5[recent5.length - 1].y} · 완결 연도만`, css("--c7")) +
+  kpi("진행 중", `${S.partialYear}*`,
+      `${S.partialUntil}까지 · 추세 비교 제외`, css("--c6"));
+
+/* ---------- 공통: 해칭 패턴 ---------- */
+function defsHatch(svg, id) {
+  const d = el("defs");
+  const p = el("pattern", { id, width: 7, height: 7,
+    patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+  p.appendChild(el("rect", { width: 7, height: 7, fill: "transparent" }));
+  p.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 7,
+    stroke: css("--hatch"), "stroke-width": 2.6 }));
+  d.appendChild(p); svg.appendChild(d);
+}
+
+/* ---------- 툴팁 ---------- */
+const tip = $("#tip");
+function bindTip(node, html) {
+  node.addEventListener("mousemove", (e) => {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const pad = 16, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + w > innerWidth - 10) x = e.clientX - w - pad;
+    if (y + h > innerHeight - 10) y = e.clientY - h - pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  });
+  node.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+}
+
+/* =============================================================
+   1) 연도별 승인 건수
+   ============================================================= */
+function drawYear() {
+  const svg = $("#cYear"); svg.innerHTML = ""; defsHatch(svg, "hy");
+  const W = 1120, H = 430, L = 52, R = 16, T = 34, B = 62;
+  const IW = W - L - R, IH = H - T - B;
+  const ys = D.years, n = ys.length, step = IW / n, bw = Math.min(20, step * 0.66);
+  const max = Math.ceil(Math.max(...ys.map(v => v.n || 0)) * 1.14 / 10) * 10;
+
+  for (let v = 0; v <= max; v += 10) {
+    const y = T + IH - (v / max) * IH;
+    svg.appendChild(el("line", { class: "grid-line", x1: L, x2: W - R, y1: y, y2: y }));
+    const t = el("text", { class: "tick", x: L - 10, y: y + 4.5, "text-anchor": "end" });
+    t.textContent = v; svg.appendChild(t);
+  }
+  svg.appendChild(el("line", { class: "axis", x1: L, x2: W - R, y1: T + IH, y2: T + IH }));
+  const au = el("text", { class: "axlab", x: L - 10, y: T - 14, "text-anchor": "end" });
+  au.textContent = "건"; svg.appendChild(au);
+
+  // 두 집계기준의 경계선. 2010년 앞에 세로 구분선을 세워 "여기서 정의가 바뀐다"를
+  // 시각적으로 못 박는다. 색만 다르게 하면 독자가 같은 계열로 읽어버린다.
+  const iBreak = ys.findIndex(v => v.y === 2010);
+  const bx = L + step * iBreak;
+  svg.appendChild(el("line", { x1: bx, x2: bx, y1: T - 6, y2: T + IH,
+    stroke: css("--c6"), "stroke-width": 1.5, "stroke-dasharray": "5 5", opacity: .85 }));
+  const bt = el("text", { class: "axlab", x: bx + 7, y: T - 12 });
+  bt.textContent = "▶ 2010~ 생물학적제제 포함(novel)"; bt.setAttribute("fill", css("--c6"));
+  svg.appendChild(bt);
+  const bt2 = el("text", { class: "axlab", x: bx - 7, y: T - 12, "text-anchor": "end" });
+  bt2.textContent = "신규물질 의약품만 집계 ◀"; bt2.setAttribute("fill", css("--ink-3"));
+  svg.appendChild(bt2);
+
+  ys.forEach((v, i) => {
+    const cx = L + step * i + step / 2;
+    // 5년 눈금 + 진행중 연도. 다만 진행중 연도 바로 옆의 눈금은 지운다 —
+    // 둘 다 그리면 마지막 두 라벨이 겹쳐 읽을 수 없게 된다.
+    const nearPartial = Math.abs(v.y - S.partialYear) <= 2 && v.y !== S.partialYear;
+    if ((v.y % 5 === 0 && !nearPartial) || v.y === S.partialYear) {
+      const t = el("text", { class: v.y === S.partialYear ? "tick-b" : "tick",
+        x: cx, y: T + IH + 22, "text-anchor": "middle" });
+      t.textContent = v.y + (v.state === "partial" ? "*" : ""); svg.appendChild(t);
+    }
+    if (v.state === "missing") {
+      // 수집 누락 연도: 0으로 그리지 않는다. 빈 슬롯 + 안내 문구.
+      svg.appendChild(el("rect", { x: cx - bw / 2, y: T, width: bw, height: IH,
+        fill: "none", stroke: css("--c8"), "stroke-dasharray": "3 3", rx: 3, opacity: .7 }));
+      const g = el("text", { class: "tick", x: cx, y: T + IH / 2,
+        "text-anchor": "middle", transform: `rotate(-90 ${cx} ${T + IH / 2})` });
+      g.setAttribute("fill", css("--c8")); g.textContent = "데이터 없음";
+      svg.appendChild(g); return;
+    }
+    const h = (v.n / max) * IH, y = T + IH - h;
+    const isNovel = v.basis === "novel";
+    const fill = isNovel ? css("--c1") : css("--ink-3");
+    const g = el("g", { class: "bar" });
+    const r = el("rect", { x: cx - bw / 2, y, width: bw, height: h, rx: 3,
+      fill, opacity: isNovel ? 1 : .55 });
+    g.appendChild(r);
+    if (v.state === "partial") {
+      g.appendChild(el("rect", { x: cx - bw / 2, y, width: bw, height: h, rx: 3,
+        fill: "url(#hy)", "pointer-events": "none" }));
+    }
+    const basisTxt = isNovel ? "신규물질 의약품 + 신규 생물학적제제"
+      : "신규물질 의약품만 (생물학적제제 미포함)";
+    const stateTxt = v.state === "partial" ? `<div class="s">진행 중 · ${S.partialUntil}까지</div>`
+      : v.detail ? "" : `<div class="s">건수만 확보 · 제품 단위 상세 없음</div>`;
+    bindTip(g, `<div class="h">${v.y}년${v.state === "partial" ? " *" : ""}</div>` +
+      `<div class="s">${basisTxt}</div>${stateTxt}` +
+      `<div class="r"><b>${v.n}</b>건</div>`);
+    svg.appendChild(g);
+    if (v.n === S.peakN && v.state === "ok") {
+      const t = el("text", { class: "vlab", x: cx, y: y - 8, "text-anchor": "middle" });
+      t.textContent = v.n; svg.appendChild(t);
+    }
+  });
+
+  const fn = el("text", { class: "tick", x: W - R, y: H - 12, "text-anchor": "end" });
+  fn.textContent = `* ${S.partialYear}년은 ${S.partialUntil}까지의 부분 연도(사선 해칭)`;
+  svg.appendChild(fn);
+
+  $("#lgYear").innerHTML =
+    `<span class="lg" aria-pressed="true"><span class="sw" style="background:${css("--ink-3")};opacity:.55"></span>1985–2009 · 신규물질 의약품만</span>` +
+    `<span class="lg" aria-pressed="true"><span class="sw" style="background:${css("--c1")}"></span>2010–2026 · 신규물질 의약품 + 생물학적제제</span>` +
+    `<span class="lg" aria-pressed="true"><span class="sw" style="background:${css("--c1")};background-image:repeating-linear-gradient(45deg,transparent 0 2px,${css("--hatch")} 2px 4px)"></span>진행 중인 연도</span>` +
+    `<span class="lg" aria-pressed="true"><span class="sw" style="border:1.5px dashed ${css("--c8")};background:transparent"></span>데이터 없음(0건 아님)</span>`;
+
+  const nmeAvg = Math.round(ys.filter(v => v.basis === "nme_only")
+    .reduce((a, v) => a + v.n, 0) / ys.filter(v => v.basis === "nme_only").length);
+  $("#yearNote").innerHTML =
+    `<b>구간 비교는 조심해서.</b> 1985–2009 평균 ${nmeAvg}건과 최근 5개 연도 평균 ${avg5}건을 ` +
+    `그대로 견주면 안 됩니다. 앞 구간은 생물학적제제를 아예 세지 않은 수치라, 차이의 일부는 ` +
+    `실제 증가가 아니라 <b>집계 범위가 넓어진 것</b>입니다.`;
+}
+
+/* =============================================================
+   2) 모달리티 구성
+   ============================================================= */
+function drawMod() {
+  const svg = $("#cMod"); svg.innerHTML = ""; defsHatch(svg, "hm");
+  const W = 1120, H = 400, L = 52, R = 16, T = 20, B = 54;
+  const IW = W - L - R, IH = H - T - B;
+  const ys = D.modYears, n = ys.length, step = IW / n, bw = Math.min(56, step * 0.62);
+  const vis = D.modOrder.filter(m => !hidden.has(m));
+  const share = modMode === "share";
+
+  const totals = {};
+  ys.forEach(y => { totals[y] = vis.reduce((a, m) =>
+    a + D.modCounts[y][D.modOrder.indexOf(m)], 0); });
+  const max = share ? 100
+    : Math.max(10, Math.ceil(Math.max(...Object.values(totals)) * 1.12 / 5) * 5);
+  const stepTick = share ? 25 : Math.max(5, Math.round(max / 5 / 5) * 5);
+
+  for (let v = 0; v <= max; v += stepTick) {
+    const y = T + IH - (v / max) * IH;
+    svg.appendChild(el("line", { class: "grid-line", x1: L, x2: W - R, y1: y, y2: y }));
+    const t = el("text", { class: "tick", x: L - 10, y: y + 4.5, "text-anchor": "end" });
+    t.textContent = share ? v + "%" : v; svg.appendChild(t);
+  }
+  svg.appendChild(el("line", { class: "axis", x1: L, x2: W - R, y1: T + IH, y2: T + IH }));
+
+  ys.forEach((y, i) => {
+    const cx = L + step * i + step / 2, tot = totals[y];
+    const t = el("text", { class: y === S.partialYear ? "tick-b" : "tick",
+      x: cx, y: T + IH + 22, "text-anchor": "middle" });
+    t.textContent = y + (y === S.partialYear ? "*" : ""); svg.appendChild(t);
+    if (!tot) return;
+    let acc = 0;
+    D.modOrder.forEach((m, k) => {
+      if (hidden.has(m)) return;
+      const c = D.modCounts[y][k]; if (!c) return;
+      const val = share ? (c / tot) * 100 : c;
+      const h = (val / max) * IH;
+      const yy = T + IH - ((acc + val) / max) * IH;
+      const g = el("g", { class: "mark" });
+      g.appendChild(el("rect", { x: cx - bw / 2, y: yy, width: bw,
+        height: Math.max(h - 1.8, 0.8), rx: 2.5, fill: modColor(m) }));
+      bindTip(g, `<div class="h">${y}년 · ${m}</div>` +
+        `<div class="r"><b>${c}</b>건 · 해당 연도의 ${(c / tot * 100).toFixed(1)}%</div>`);
+      svg.appendChild(g); acc += val;
+    });
+    if (y === S.partialYear) {
+      svg.appendChild(el("rect", { x: cx - bw / 2, y: T + IH - (share ? IH : (tot / max) * IH),
+        width: bw, height: share ? IH : (tot / max) * IH, rx: 2.5,
+        fill: "url(#hm)", "pointer-events": "none" }));
+    }
+    if (!share) {
+      const t2 = el("text", { class: "vlab", x: cx,
+        y: T + IH - (tot / max) * IH - 7, "text-anchor": "middle" });
+      t2.textContent = tot; svg.appendChild(t2);
+    }
+  });
+
+  const tot = {};
+  D.modOrder.forEach(m => { tot[m] = ys.reduce((a, y) =>
+    a + D.modCounts[y][D.modOrder.indexOf(m)], 0); });
+  $("#lgMod").innerHTML = D.modOrder.map((m, k) =>
+    `<button class="lg" data-m="${m}" aria-pressed="${!hidden.has(m)}">` +
+    `<span class="sw" style="background:${SERIES()[k]}"></span>${m}` +
+    `<span class="n">${tot[m]}</span></button>`).join("");
+  $$("#lgMod .lg").forEach(b => b.addEventListener("click", () => {
+    const m = b.dataset.m;
+    hidden.has(m) ? hidden.delete(m) : hidden.add(m);
+    if (hidden.size === D.modOrder.length) hidden.delete(m);  // 차트를 비우지 않는다
+    drawMod(); drawTable();
+  }));
+}
+
+/* =============================================================
+   3) 월별 쏠림
+   ============================================================= */
+function drawMonth() {
+  const svg = $("#cMonth"); svg.innerHTML = "";
+  const W = 1120, H = 260, L = 52, R = 16, T = 20, B = 46;
+  const IW = W - L - R, IH = H - T - B;
+  const m = D.months, step = IW / 12, bw = Math.min(58, step * 0.6);
+  const max = Math.ceil(Math.max(...m) * 1.16 / 10) * 10;
+  const total = m.reduce((a, b) => a + b, 0), avg = total / 12;
+
+  for (let v = 0; v <= max; v += 20) {
+    const y = T + IH - (v / max) * IH;
+    svg.appendChild(el("line", { class: "grid-line", x1: L, x2: W - R, y1: y, y2: y }));
+    const t = el("text", { class: "tick", x: L - 10, y: y + 4.5, "text-anchor": "end" });
+    t.textContent = v; svg.appendChild(t);
+  }
+  svg.appendChild(el("line", { class: "axis", x1: L, x2: W - R, y1: T + IH, y2: T + IH }));
+
+  // 평균선 — 어떤 달이 평균 위인지 눈으로 바로 잡히게 한다.
+  const ay = T + IH - (avg / max) * IH;
+  svg.appendChild(el("line", { x1: L, x2: W - R, y1: ay, y2: ay,
+    stroke: css("--c6"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+  // 오른쪽 끝은 11·12월 최고 막대가 차지하므로 라벨을 왼쪽 여백에 둔다.
+  // 1월이 가장 낮아 이 자리는 항상 비어 있다.
+  const al = el("text", { class: "axlab", x: L + 6, y: ay - 9 });
+  al.textContent = `월평균 ${avg.toFixed(1)}건`; al.setAttribute("fill", css("--c6"));
+  svg.appendChild(al);
+
+  m.forEach((v, i) => {
+    const cx = L + step * i + step / 2, h = (v / max) * IH, y = T + IH - h;
+    const hot = v >= avg * 1.2;
+    const g = el("g", { class: "bar" });
+    g.appendChild(el("rect", { x: cx - bw / 2, y, width: bw, height: h, rx: 4,
+      fill: hot ? css("--c3") : css("--c7"), opacity: hot ? 1 : .8 }));
+    bindTip(g, `<div class="h">${i + 1}월</div>` +
+      `<div class="s">${hot ? "월평균의 1.2배 이상" : "평균 수준"}</div>` +
+      `<div class="r"><b>${v}</b>건 · 전체의 ${(v / total * 100).toFixed(1)}%</div>`);
+    svg.appendChild(g);
+    const t = el("text", { class: "tick", x: cx, y: T + IH + 21, "text-anchor": "middle" });
+    t.textContent = (i + 1) + "월"; svg.appendChild(t);
+    const t2 = el("text", { class: "vlab", x: cx, y: y - 7, "text-anchor": "middle" });
+    t2.textContent = v; svg.appendChild(t2);
+  });
+
+  const q4 = m[9] + m[10] + m[11];
+  $("#monN").textContent = fmt(total);
+  $("#monNote").innerHTML =
+    `<b>연말로 갈수록 몰립니다.</b> 11월 ${m[10]}건, 12월 ${m[11]}건으로 두 달이 가장 많고, ` +
+    `4분기(10–12월)가 ${q4}건으로 전체의 ${(q4 / total * 100).toFixed(1)}%를 차지합니다. ` +
+    `1월이 ${m[0]}건으로 가장 적은 것과 대비됩니다. 다만 이 차트는 승인일을 확보한 ` +
+    `${fmt(total)}건만 담고 있어 <b>2014년 ${S.undated}건은 빠져 있습니다.</b>`;
+}
+
+/* =============================================================
+   4) 표
+   ============================================================= */
+let sortK = "d", sortDir = -1;
+function drawTable() {
+  const q = $("#q").value.trim().toLowerCase();
+  const fy = $("#fy").value, fg = $("#fg").value;
+  let rows = D.rows.filter(r => !hidden.has(r.m));
+  if (fy) rows = rows.filter(r => String(r.y) === fy);
+  if (fg) rows = rows.filter(r => r.g === fg);
+  if (q) rows = rows.filter(r => (r.b + " " + r.i + " " + r.u).toLowerCase().includes(q));
+  rows = rows.slice().sort((a, b) => {
+    let x = a[sortK] ?? "", y = b[sortK] ?? "";
+    return typeof x === "string" ? sortDir * x.localeCompare(y, "ko") : sortDir * (x - y);
+  });
+  $("#tcnt").textContent = `${fmt(rows.length)}건 표시 / 전체 ${fmt(D.rows.length)}건`;
+  $("#tbl tbody").innerHTML = rows.map(r =>
+    `<tr><td>${r.d || "<span style='color:var(--ink-3)'>미확보</span>"}</td>` +
+    `<td><b>${r.b}</b></td><td>${r.i}</td>` +
+    `<td><span class="chip"><span class="sw" style="background:${modColor(r.m)}"></span>${r.m}</span></td>` +
+    `<td>${r.u}</td>` +
+    `<td><span class="gtag g${r.g}" title="${D.gradeLabel[r.g]}">${r.g}</span></td></tr>`).join("");
+}
+$$("#tbl th").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  if (k === sortK) sortDir *= -1; else { sortK = k; sortDir = k === "d" ? -1 : 1; }
+  drawTable();
+}));
+["#q", "#fy", "#fg"].forEach(s => $(s).addEventListener("input", drawTable));
+$("#reset").addEventListener("click", () => {
+  $("#q").value = ""; $("#fy").value = ""; $("#fg").value = "";
+  hidden.clear(); drawMod(); drawTable();
+});
+$("#fy").innerHTML = '<option value="">전체 연도</option>' +
+  D.modYears.map(y => `<option>${y}</option>`).join("");
+$("#fg").innerHTML = '<option value="">전체 출처등급</option>' +
+  ["A", "B", "C"].map(g => `<option value="${g}">${g} · ${D.gradeLabel[g]} (${D.grades[g]})</option>`).join("");
+
+/* ---------- 모드 전환 ---------- */
+$$("#modMode button").forEach(b => b.addEventListener("click", () => {
+  $$("#modMode button").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true");
+  modMode = b.dataset.m; drawMod();
+}));
+$("#modSpan").textContent = `${S.detailFrom}–${S.detailTo}`;
+
+/* ---------- 테마 ---------- */
+const btn = $("#themeBtn");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  btn.textContent = t === "dark" ? "◐ 라이트" : "◑ 다크";
+  drawAll();
+}
+btn.addEventListener("click", () =>
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+function drawAll() { drawYear(); drawMod(); drawMonth(); drawTable(); }
+drawAll();
+
+</script>
+</body>
+</html>
